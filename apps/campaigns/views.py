@@ -46,6 +46,7 @@ from apps.campaigns.services import (
     build_stats_key,
     invalidate_campaign_cache,
 )
+from apps.campaigns.tasks import notify_niche_bloggers
 from apps.collaborations.models import CollaborationStatus
 from apps.contracts.models import Contract
 from apps.deliverables.models import Deliverable, Review
@@ -263,6 +264,7 @@ class CampaignViewSet(DRFResponseMixin, ViewSet):
                 status=HTTP_409_CONFLICT,
             )
         invalidate_campaign_cache(campaign.pk)
+        notify_niche_bloggers.delay(campaign.pk)
         return self.get_drf_response(
             request=request,
             data=campaign,
