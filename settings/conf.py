@@ -1,6 +1,7 @@
 """Secrets from .env and settings of third-party libraries."""
 
 from datetime import timedelta
+from celery.schedules import crontab
 
 from decouple import config
 
@@ -47,7 +48,12 @@ CELERY_RESULT_BACKEND = REDIS_URL
 CELERY_ACCEPT_CONTENT = ["json"]
 CELERY_TASK_SERIALIZER = "json"
 CELERY_RESULT_SERIALIZER = "json"
-CELERY_BEAT_SCHEDULE = {}
+CELERY_BEAT_SCHEDULE = {
+    "collaborations-expire-stale": {
+        "task": "collaborations.expire_stale_collaborations",
+        "schedule": crontab(hour=3, minute=10),
+    }
+}
 
 
 # ------------EMAIL-----------------
