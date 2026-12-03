@@ -4,7 +4,7 @@ from typing import Any
 
 from django.db.models import Q, QuerySet
 from rest_framework.pagination import PageNumberPagination
-from rest_framework.permissions import AllowAny
+from rest_framework.permissions import AllowAny, BasePermission
 from rest_framework.request import Request as DRFRequest
 from rest_framework.response import Response as DRFResponse
 from rest_framework.status import HTTP_201_CREATED, HTTP_204_NO_CONTENT
@@ -16,11 +16,17 @@ from apps.abstracts.decorators import (
 )
 from apps.abstracts.mixins import DRFResponseMixin
 from apps.campaigns.models import Campaign, CampaignStatus
+from apps.campaigns.permissions import (
+    CampaignIsEditable,
+    CanViewCampaign,
+    IsCampaignOwner,
+)
 from apps.campaigns.serializers import (
     CampaignDetailSerializer,
     CampaignListSerializer,
     CampaignWriteSerializer,
 )
+from apps.users.permissions import IsBusiness
 
 DEFAULT_ORDERING = "-created_at"
 ALLOWED_ORDERING = (
@@ -39,6 +45,18 @@ class CampaignViewSet(DRFResponseMixin, ViewSet):
     """Campaigns: the business owns them, everybody reads the active ones."""
 
     permission_classes = (AllowAny,)
+    permissions_by_action: dict[str, tuple[type[BasePermission], ...]] = {
+        "list": (AllowAny,),
+        "retrieve": (AllowAny, CanViewCampaign),
+        "create": (IsBusiness,),
+        "partial_update": (IsBusiness, IsCampaignOwner, CampaignIsEditable),
+        "destroy": (IsBusiness, IsCampaignOwner, CampaignIsEditable),
+    }
+
+    def get_permissions(self) -> list[BasePermission]:
+        """Every action has its own set of rules."""
+        classes = self.permissions_by_action.get(self.action, self.permission_classes)
+        return [permission() for permission in classes]
 
     def get_paginator(self) -> PageNumberPagination:
         """A paginator where the client may ask for another page size."""
@@ -102,8 +120,9 @@ class CampaignViewSet(DRFResponseMixin, ViewSet):
         entity_name="Campaign",
     )
     def retrieve(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
-        """One campaign."""
+        """One campaign. A stranger may not open somebody else's draft."""
         campaign: Campaign = kwargs["object"]
+        self.check_object_permissions(request, campaign)
         return self.get_drf_response(
             request=request,
             data=campaign,
@@ -129,6 +148,7 @@ class CampaignViewSet(DRFResponseMixin, ViewSet):
         self, request: DRFRequest, *args: Any, **kwargs: Any
     ) -> DRFResponse:
         """Check who asks first, validate the body second."""
+        self.check_object_permissions(request, kwargs["object"])
         return self._save_campaign(request, *args, **kwargs)
 
     @validate_serializer_data(serializer_class=CampaignWriteSerializer)
@@ -150,5 +170,6 @@ class CampaignViewSet(DRFResponseMixin, ViewSet):
     def destroy(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
         """Soft delete: the row stays in the table with deleted_at filled."""
         campaign: Campaign = kwargs["object"]
+        self.check_object_permissions(request, campaign)
         campaign.delete()
         return DRFResponse(status=HTTP_204_NO_CONTENT)
