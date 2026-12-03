@@ -6,6 +6,8 @@ from django.utils.translation import gettext_lazy as _
 from rest_framework.serializers import (
     CharField,
     DateField,
+    DecimalField,
+    FloatField,
     IntegerField,
     ModelSerializer,
     Serializer,
@@ -240,3 +242,38 @@ class SnapshotSerializer(ModelSerializer):
         if same_day.exists():
             raise ValidationError(_("This post already has a snapshot for this day."))
         return attrs
+
+
+# Analytics
+
+
+class PostTotalsSerializer(Serializer):
+    """Numbers of posts: the same part of both analytics answers."""
+
+    posts_total = IntegerField()
+    posts_approved = IntegerField()
+    posts_submitted = IntegerField()
+    posts_needs_changes = IntegerField()
+    views = IntegerField()
+    likes = IntegerField()
+    comments = IntegerField()
+    engagement_rate = FloatField()
+
+
+class ContractAnalyticsSerializer(PostTotalsSerializer):
+    """GET /analytics/contracts/<pk>."""
+
+    contract = IntegerField()
+    status = CharField()
+    total_amount = DecimalField(max_digits=12, decimal_places=2)
+    cpm = DecimalField(max_digits=12, decimal_places=2, allow_null=True)
+
+
+class BloggerAnalyticsSerializer(PostTotalsSerializer):
+    """GET /analytics/bloggers/<pk>."""
+
+    blogger = IntegerField()
+    full_name = CharField()
+    average_rating = FloatField(allow_null=True)
+    reviews_count = IntegerField()
+    contracts_completed = IntegerField()

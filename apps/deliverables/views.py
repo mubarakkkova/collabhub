@@ -2,6 +2,7 @@
 
 from typing import Any
 
+from django.contrib.auth import get_user_model
 from django.db.models import F, Q, QuerySet, Window
 from django.db.models.functions import Lag
 from rest_framework.decorators import action
@@ -17,8 +18,11 @@ from apps.abstracts.decorators import (
     validate_serializer_data,
 )
 from apps.abstracts.mixins import DRFResponseMixin
+from apps.contracts.models import Contract
 from apps.deliverables.models import Deliverable, DeliverableStatsSnapshot, Review
 from apps.deliverables.serializers import (
+    BloggerAnalyticsSerializer,
+    ContractAnalyticsSerializer,
     DeliverableApproveSerializer,
     DeliverableCreateSerializer,
     DeliverableDetailSerializer,
@@ -31,6 +35,8 @@ from apps.deliverables.serializers import (
     ReviewUpdateSerializer,
     SnapshotSerializer,
 )
+from apps.deliverables.services import blogger_analytics, contract_analytics
+from apps.users.models import UserRole
 
 
 def contract_participant(user: Any, contract_path: str) -> Q:
@@ -294,3 +300,35 @@ class SnapshotViewSet(DRFResponseMixin, ViewSet):
         """DELETE /snapshots/<pk>: only the admin, soft delete."""
         kwargs["object"].delete()
         return DRFResponse(status=HTTP_204_NO_CONTENT)
+
+
+class ContractAnalyticsViewSet(DRFResponseMixin, ViewSet):
+    """Results of one contract for its participants."""
+
+    queryset = Contract.objects.alive()
+
+    @find_queryset_object_by_query_pk(queryset=queryset, entity_name="Contract")
+    def retrieve(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
+        """GET /analytics/contracts/<pk>: posts, views, ER and CPM."""
+        return self.get_drf_response(
+            request=request,
+            data=contract_analytics(kwargs["object"]),
+            serializer_class=ContractAnalyticsSerializer,
+        )
+
+
+class BloggerAnalyticsViewSet(DRFResponseMixin, ViewSet):
+    """Results of one blogger: a business looks at them before a deal."""
+
+    queryset = get_user_model().objects.filter(
+        role=UserRole.BLOGGER, deleted_at__isnull=True
+    )
+
+    @find_queryset_object_by_query_pk(queryset=queryset, entity_name="Blogger")
+    def retrieve(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
+        """GET /analytics/bloggers/<pk>: rating, contracts, posts and ER."""
+        return self.get_drf_response(
+            request=request,
+            data=blogger_analytics(kwargs["object"]),
+            serializer_class=BloggerAnalyticsSerializer,
+        )
