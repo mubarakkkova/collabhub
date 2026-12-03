@@ -3,6 +3,7 @@
 from typing import Any
 
 from django.db.models import Q, QuerySet
+from rest_framework.pagination import PageNumberPagination
 from rest_framework.permissions import AllowAny
 from rest_framework.request import Request as DRFRequest
 from rest_framework.response import Response as DRFResponse
@@ -21,15 +22,34 @@ from apps.campaigns.serializers import (
     CampaignWriteSerializer,
 )
 
+DEFAULT_ORDERING = "-created_at"
+ALLOWED_ORDERING = (
+    "created_at",
+    "-created_at",
+    "budget",
+    "-budget",
+    "end_date",
+    "-end_date",
+)
+MAX_PAGE_SIZE = 100
+EMPTY = ""
+
 
 class CampaignViewSet(DRFResponseMixin, ViewSet):
     """Campaigns: the business owns them, everybody reads the active ones."""
 
     permission_classes = (AllowAny,)
 
+    def get_paginator(self) -> PageNumberPagination:
+        """A paginator where the client may ask for another page size."""
+        paginator = PageNumberPagination()
+        paginator.page_size_query_param = "page_size"
+        paginator.max_page_size = MAX_PAGE_SIZE
+        return paginator
+
     def get_base_queryset(self) -> QuerySet:
         """Every living campaign with its business and niche already joined."""
-        return Campaign.objects.alive()
+        return Campaign.objects.alive().select_related("business", "niche")
 
     def get_visible_campaigns(self, request: DRFRequest) -> QuerySet:
         """A business also sees its own drafts, everybody else does not."""
@@ -41,13 +61,40 @@ class CampaignViewSet(DRFResponseMixin, ViewSet):
             )
         return queryset.filter(status=CampaignStatus.ACTIVE)
 
+    def apply_filters(self, queryset: QuerySet, request: DRFRequest) -> QuerySet:
+        """Filters of the query string: niche, platform, status, ordering."""
+        niche: str = request.query_params.get("niche", EMPTY)
+        if niche:
+            if niche.isdigit():
+                queryset = queryset.filter(niche_id=int(niche))
+            else:
+                queryset = queryset.filter(niche__slug=niche)
+
+        platform: str = request.query_params.get("platform", EMPTY)
+        if platform:
+            queryset = queryset.filter(platform=platform)
+
+        status_value: str = request.query_params.get("status", EMPTY)
+        if status_value:
+            queryset = queryset.filter(status=status_value)
+
+        ordering: str = request.query_params.get("ordering", DEFAULT_ORDERING)
+        if ordering not in ALLOWED_ORDERING:
+            ordering = DEFAULT_ORDERING
+        return queryset.order_by(ordering)
+
     def list(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
         """The campaign list."""
+        queryset: QuerySet = self.apply_filters(
+            self.get_visible_campaigns(request),
+            request,
+        )
         return self.get_drf_response(
             request=request,
-            data=self.get_visible_campaigns(request),
+            data=queryset,
             serializer_class=CampaignListSerializer,
             many=True,
+            paginator=self.get_paginator(),
         )
 
     @find_queryset_object_by_query_pk(
