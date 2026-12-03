@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "CollabHub — campaigns (Birzhan)",
-    "description": "CollabHub — campaigns (часть Birzhan). Коллекция без скриптов.\n\n## Перед первым прогоном\n\nСкриптов нет, поэтому токены и id подставляются руками — один раз, во вкладке\nVariables этой коллекции.\n\n1. Запусти сервер и Redis.\n2. Получи три токена. Пока ветка users не влита в main, эндпоинта логина ещё\n   нет, поэтому токены берутся из shell:\n\n   python manage.py shell -c \"from rest_framework_simplejwt.tokens import RefreshToken; from apps.users.models import CustomUser; [print(u.email, u.role, str(RefreshToken.for_user(u).access_token)) for u in CustomUser.objects.all()[:5]]\"\n\n   После мёржа users используй папку «00 Auth» и копируй access из ответа.\n3. Заполни переменные:\n   - access_token — токен бизнеса-владельца\n   - other_token — токен ВТОРОГО бизнеса (без него половина проверок бессмысленна)\n   - blogger_token — токен блогера\n   - campaign_id — id ЧЕРНОВИКА, принадлежащего первому бизнесу\n   - disposable_id — id другого черновика того же бизнеса, он будет удалён\n   - active_campaign_id — id активной кампании с откликами, для папки 06\n   - niche_id, niche_slug — любая существующая ниша\n   - start_date, end_date — сегодня и +20 дней, формат YYYY-MM-DD\n   - past_date — дата раньше start_date, для проверки 400\n\n## Как запускать\n\nRunner → выбрать коллекцию → Run. Ожидаемый код стоит в имени каждого запроса,\nсверяй глазами колонку статусов.\n\n## Повторный прогон\n\nПапка 04 одноразовая: кампания проходит путь draft → active → closed и обратно\nсама не вернётся, поэтому второй прогон даст 409 вместо 200. Перед повтором\nверни состояние:\n\n   python manage.py shell -c \"from apps.campaigns.models import Campaign; Campaign.objects.filter(pk=CAMPAIGN_ID).update(status='draft'); Campaign.objects.filter(pk=DISPOSABLE_ID).update(deleted_at=None)\"\n\nПодставь свои id вместо CAMPAIGN_ID и DISPOSABLE_ID.\n",
+    "description": "CollabHub — campaigns (часть Birzhan). Коллекция без скриптов.\n\n## Перед первым прогоном\n\nСкриптов нет, поэтому токены и id подставляются руками — один раз, во вкладке\nVariables этой коллекции.\n\n1. Запусти сервер и Redis.\n2. Получи три токена. Пока ветка users не влита в main, эндпоинта логина ещё\n   нет, поэтому токены берутся из shell:\n\n   python manage.py shell -c \"from rest_framework_simplejwt.tokens import RefreshToken; from apps.users.models import CustomUser; [print(u.email, u.role, str(RefreshToken.for_user(u).access_token)) for u in CustomUser.objects.all()[:5]]\"\n\n   После мёржа users используй папку «00 Auth» и копируй access из ответа.\n3. Заполни переменные:\n   - access_token — токен бизнеса-владельца\n   - other_token — токен ВТОРОГО бизнеса (без него половина проверок бессмысленна)\n   - blogger_token — токен блогера\n   - campaign_id — id ЧЕРНОВИКА, принадлежащего первому бизнесу\n   - disposable_id — id другого черновика того же бизнеса, он будет удалён\n   - active_campaign_id — id АКТИВНОЙ кампании, у которой есть отклик,\n     контракт и хотя бы ОДНА опубликованная работа (Deliverable). Если\n     публикаций нет, top_posts в analytics придёт пустым, и ошибки в его\n     сериализаторе останутся незамеченными — я на этом сам прокололся.\n   - niche_id, niche_slug — любая существующая ниша\n   - start_date, end_date — сегодня и +20 дней, формат YYYY-MM-DD\n   - past_date — дата раньше start_date, для проверки 400\n\n## Как запускать\n\nRunner → выбрать коллекцию → Run. Ожидаемый код стоит в имени каждого запроса,\nсверяй глазами колонку статусов.\n\n## Повторный прогон\n\nПапка 04 одноразовая: кампания проходит путь draft → active → closed и обратно\nсама не вернётся, поэтому второй прогон даст 409 вместо 200. Перед повтором\nверни состояние:\n\n   python manage.py shell -c \"from apps.campaigns.models import Campaign; Campaign.objects.filter(pk=CAMPAIGN_ID).update(status='draft'); Campaign.objects.filter(pk=DISPOSABLE_ID).update(deleted_at=None)\"\n\nПодставь свои id вместо CAMPAIGN_ID и DISPOSABLE_ID.\n",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -1136,6 +1136,79 @@
               ]
             },
             "description": "IsCampaignOwner на всех трёх эндпоинтах B3."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "07 Переводы EN / RU / KK",
+      "description": "Язык ответа берётся из prefered_language пользователя, а НЕ из заголовка Accept-Language: так устроен UserLanguageMiddleware. Поэтому перед каждым запросом меняй язык в админке и чисти ключ user_lang в Redis, иначе сутки будешь видеть старый язык.",
+      "item": [
+        {
+          "name": "35 POST /close на закрытой → 409, текст на языке профиля",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "JWT {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/campaigns/v1/campaigns/{{campaign_id}}/close",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "campaigns",
+                "v1",
+                "campaigns",
+                "{{campaign_id}}",
+                "close"
+              ]
+            },
+            "description": "После папки 04 кампания уже закрыта, поэтому ответ всегда 409. Нас интересует не код, а текст detail.\n\nen: The campaign is already closed.\nru: Кампания уже закрыта.\nkk: Науқан әлдеқашан жабылған.\n\nКак переключить язык:\n1. В админке у пользователя-владельца поменяй prefered_language на ru.\n2. В Redis: DEL ключ по шаблону *user_lang* (redis-cli --scan --pattern '*user_lang*').\n3. Отправь этот запрос снова — detail придёт по-русски."
+          },
+          "response": []
+        },
+        {
+          "name": "36 POST /campaigns с бюджетом 0 → 400, текст на языке профиля",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "JWT {{access_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/campaigns/v1/campaigns",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "campaigns",
+                "v1",
+                "campaigns"
+              ]
+            },
+            "description": "Проверяет строку из сериализатора.\n\nen: Budget must be greater than zero.\nru: Бюджет должен быть больше нуля.\nkk: Бюджет нөлден үлкен болуы керек.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Zero budget\",\n  \"description\": \"Создана прогоном коллекции\",\n  \"niche\": \"{{niche_id}}\",\n  \"platform\": \"instagram\",\n  \"budget\": \"0\",\n  \"start_date\": \"{{start_date}}\",\n  \"end_date\": \"{{end_date}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
           },
           "response": []
         }
