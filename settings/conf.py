@@ -49,9 +49,9 @@ CELERY_ACCEPT_CONTENT = ["json"]
 CELERY_TASK_SERIALIZER = "json"
 CELERY_RESULT_SERIALIZER = "json"
 CELERY_BEAT_SCHEDULE = {
-    "contracts-remind-deadlines": {
-        "task": "contracts.remind_contract_deadlines",
-        "schedule": crontab(hour=9, minute=0),
+    "close-expired-campaigns-every-night": {
+        "task": "campaigns.close_expired_campaigns",
+        "schedule": crontab(hour=4, minute=0),
     },
 }
 
