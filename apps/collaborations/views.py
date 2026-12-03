@@ -6,6 +6,7 @@ from django.core.cache import cache
 from django.db import transaction
 from django.db.models import Q, QuerySet
 from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy
 from rest_framework.decorators import action
 from rest_framework.pagination import PageNumberPagination
 from rest_framework.permissions import BasePermission, IsAdminUser
@@ -65,6 +66,8 @@ COLLABORATIONS: QuerySet = Collaboration.objects.alive().select_related(
     "campaign",
     "blogger",
 )
+COLLABORATION_NAME = gettext_lazy("Collaboration")
+HISTORY_NAME = gettext_lazy("Status history")
 HISTORY: QuerySet = CollaborationStatusHistory.objects.alive().select_related(
     "collaboration__campaign",
 )
@@ -131,7 +134,7 @@ class CollaborationViewSet(DRFResponseMixin, ViewSet):
             paginator=self.pagination_class(),
         )
 
-    @find_queryset_object_by_query_pk(COLLABORATIONS, "Collaboration")
+    @find_queryset_object_by_query_pk(COLLABORATIONS, COLLABORATION_NAME)
     def retrieve(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
         """GET collaborations/<pk>: one collaboration for its participants."""
         collaboration: Collaboration = kwargs["object"]
@@ -373,7 +376,7 @@ class CollaborationViewSet(DRFResponseMixin, ViewSet):
 class StatusHistorViewSet(DRFResponseMixin, ViewSet):
     """CRUD of the status history: participants read, only an admin writes."""
 
-    permission_classes = IsAdminOrParticipantReadOnly
+    permission_classes = (IsAdminOrParticipantReadOnly,)
     pagination_class = PageNumberPagination
 
     def list(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
@@ -396,15 +399,15 @@ class StatusHistorViewSet(DRFResponseMixin, ViewSet):
             paginator=self.pagination_class(),
         )
 
-    @find_queryset_object_by_query_pk(HISTORY, "Status history")
-    def retrive(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
+    @find_queryset_object_by_query_pk(HISTORY, HISTORY_NAME)
+    def retrieve(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
         """GET status-history/<pk>."""
         row: CollaborationStatusHistory = kwargs["object"]
         self.check_object_permissions(request, row)
         return self.get_drf_response(
             request=request,
             data=row,
-            serializer_class=StatusHistorViewSet,
+            serializer_class=StatusHistorySerializer,
         )
 
     @validate_serializer_data(StatusHistorySerializer)

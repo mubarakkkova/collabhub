@@ -1,0 +1,1430 @@
+{
+  "info": {
+    "_postman_id": "cca1436a-a55d-4b3d-a3f0-fb9f31bb3dc6",
+    "name": "Collabhub - collaborations",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "53849750",
+    "_collection_link": "https://go.postman.co/collection/53849750-cca1436a-a55d-4b3d-a3f0-fb9f31bb3dc6?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "1. CRUD",
+      "item": [
+        {
+          "name": "201 blogger1 applies",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "JWT {{blogger1}}",
+                "description": "expire"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"campaign\": 1, \"message\": \"Hi\", \"offered_price\": \"50000.00\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/collaborations",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "collaborations"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "400 applies twice",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "JWT {{blogger1}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"campaign\": 1, \"message\": \"Hi\", \"offered_price\":\"50000.00\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/collaborations",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "collaborations"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "400 closed campaign",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "JWT {{business1}}",
+                "disabled": true
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"campaign\": 1, \"message\": \"Hi\", \"offered_price\":\"50000.00\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/collaborations",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "collaborations"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "403 business applies",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "JWT {{blogger1}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"campaign\": 1, \"message\": \"Hi\", \"offered_price\":\"50000.00\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/collaborations",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "collaborations"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "401 no token",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "JWT {{blogger1}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"campaign\": 1, \"message\": \"Hi\", \"offered_price\":\"50000.00\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/collaborations",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "collaborations"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "200 list blogger1",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "JWT {{blogger1}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"campaign\": 1, \"message\": \"Hi\", \"offered_price\":\"50000.00\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/collaborations",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "collaborations"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "400 list bad status",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "JWT {{blogger1}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"campaign\": 1, \"message\": \"Hi\", \"offered_price\":\"50000.00\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/collaborations?status=abs",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "collaborations"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "abs"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "200 retrieve own",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "JWT {{blogger1}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"campaign\": 1, \"message\": \"Hi\", \"offered_price\":\"50000.00\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/collaborations/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "collaborations",
+                "1"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "403 retrieve foreign",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "JWT {{blogger2}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/collaborations/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "collaborations",
+                "1"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "400 / 404 bad pk",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": ""
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "200 patch price",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "JWT {{blogger1}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"campaign\": 1, \"message\": \"Hi\", \"offered_price\":\"60000.00\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/collaborations/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "collaborations",
+                "1"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "400 negative price",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "JWT {{blogger1}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"campaign\": 1, \"message\": \"Hi\", \"offered_price\":\"-5\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/collaborations/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "collaborations",
+                "1"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "403 patch foreign",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "JWT {{blogger2}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"campaign\": 1, \"message\": \"Hi\", \"offered_price\":\"1\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/collaborations/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "collaborations",
+                "1"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "403 delete foreign",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "JWT {{blogger2}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"campaign\": 1, \"message\": \"Hi\", \"offered_price\":\"1\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/collaborations/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "collaborations",
+                "1"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "2. Decisions",
+      "item": [
+        {
+          "name": "403 blogger accepts",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "JWT {{blogger1}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/collaborations/X/accepts",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "collaborations",
+                "X",
+                "accepts"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "403 other business accepts",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "JWT {{business2}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/collaborations/1/accept",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "collaborations",
+                "1",
+                "accept"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "200 accept",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "JWT {{business1}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"comment\": \"Welcome!\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/collaborations/1/accept",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "collaborations",
+                "1",
+                "accept"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "403 accept twice",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "JWT {{business1}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/collaborations/1/accept",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "collaborations",
+                "1",
+                "accept"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "400 reject without comment",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "JWT {{business1}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/collaborations/2/reject",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "collaborations",
+                "2",
+                "reject"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "200 reject",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "JWT {{business1}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"comment\": \"Budget id smaller\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/collaborations/2/reject",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "collaborations",
+                "2",
+                "reject"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "403 withdraw foreign",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "JWT {{blogger2}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/collaborations/3/withdraw",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "collaborations",
+                "3",
+                "withdraw"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "200 withdraw",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": ""
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "403 patch after accept",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "JWT {{blogger1}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"offered_price\": \"1\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/collaborations/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "collaborations",
+                "1"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "200 delete own",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "JWT {{blogger2}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/collaborations/4",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "collaborations",
+                "4"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "404 delete again",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "JWT {{blogger2}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/collaborations/4",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "collaborations",
+                "4"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "3. Lists and Redis counter",
+      "item": [
+        {
+          "name": "200 my",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "JWT {{blogger1}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/collaborations/my",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "collaborations",
+                "my"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "200 my filtered",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "JWT {{blogger1}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/collaborations/my?status=accepted",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "collaborations",
+                "my"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "accepted"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "403 my as business",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "JWT {{business1}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/collaborations/my",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "collaborations",
+                "my"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "200 incoming-count",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "JWT {{business1}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/collaborations/incoming-count",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "collaborations",
+                "incoming-count"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "200 incoming",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "JWT {{business1}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/collaborations/incoming-count",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "collaborations",
+                "incoming-count"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "200 count after open",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "JWT {{business1}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/collaborations/incoming-count",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "collaborations",
+                "incoming-count"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "400 incoming bad filter",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "JWT {{business1}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/collaborations/incoming?status=abc",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "collaborations",
+                "incoming"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "abc"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "403 incoming as blogger",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "JWT {{blogger1}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/collaborations/incoming",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "collaborations",
+                "incoming"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "3. History and Cache",
+      "item": [
+        {
+          "name": "200 history",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "JWT {{blogger1}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/collaborations/1/history",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "collaborations",
+                "1",
+                "history"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "200 history from cache",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "JWT {{blogger1}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/collaborations/1/history",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "collaborations",
+                "1",
+                "history"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "403 history foreign",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "JWT {{blogger2}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/collaborations/1/history",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "collaborations",
+                "1",
+                "history"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "200 history business",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "JWT {{business1}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/collaborations/1/history",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "collaborations",
+                "1",
+                "history"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "5. Status history CRUD",
+      "item": [
+        {
+          "name": "200 list",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "JWT {{blogger1}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/status-history?collaboration=1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "status-history"
+              ],
+              "query": [
+                {
+                  "key": "collaboration",
+                  "value": "1"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "403 create by blogger",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "JWT {{blogger1}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"collaboration\": 1,\n\"old_status\":\"accepted\",\n\"new_status\":\"rejected\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/status-history",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "status-history"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "400 bad status",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "JWT {{admin}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"new_status\": \"abc\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/status-history",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "status-history"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "201 create by admin",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "JWT {{admin}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"collaboration\": 1,\n\"old_status\":\"accepted\",\n\"new_status\":\"rejected\",\n\"comment\": \"fixed by admin\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/status-history",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "status-history"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "200 retrieve",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "JWT {{business1}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/status-history/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "status-history",
+                "1"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "403 retrieve foreign",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "JWT {{blogger2}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/status-history/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "status-history",
+                "1"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "200 patch by admin",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "JWT {{admin}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"comment\": \"edited\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/status-history/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "status-history",
+                "1"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "403 patch by business",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "JWT {{business1}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"comment\": \"x\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/status-history/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "status-history",
+                "1"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "204 delete by admin",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "JWT {{admin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/status-history/3",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "status-history",
+                "3"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "6. Rate limit",
+      "item": [
+        {
+          "name": "rate limit",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "JWT {{blogger2}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"campaign\": 4, \"offered_price\": 100}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/collaborations",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "collaborations"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "test lang",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "JWT {{blogger1}}"
+              },
+              {
+                "key": "",
+                "value": "Content-Language: ru"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"campaign\": 2, \"offered_price\": 100}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/collaborations? Content-Language=ru",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "collaborations"
+              ],
+              "query": [
+                {
+                  "key": " Content-Language",
+                  "value": "ru"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": ""
+    },
+    {
+      "key": "business1",
+      "value": ""
+    },
+    {
+      "key": "business2",
+      "value": ""
+    },
+    {
+      "key": "blogger1",
+      "value": ""
+    },
+    {
+      "key": "blogger2",
+      "value": ""
+    },
+    {
+      "key": "admin",
+      "value": ""
+    }
+  ]
+}
