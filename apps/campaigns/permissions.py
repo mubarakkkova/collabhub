@@ -7,12 +7,18 @@ from rest_framework.permissions import SAFE_METHODS, BasePermission
 from rest_framework.request import Request as DRFRequest
 
 from apps.campaigns.models import Campaign, CampaignStatus
+from apps.users.models import UserRole
 
 
 class IsCampaignOwner(BasePermission):
     """The Business owner can touch it."""
 
     message = _("Only the owner of the campaign can do this.")
+
+    def has_permission(self, request: DRFRequest, view: Any) -> bool:
+        """Only a logged-in business can own campaigns."""
+        user: Any = request.user
+        return bool(user and user.is_authenticated and user.role == UserRole.BUSINESS)
 
     def has_object_permission(
         self,
