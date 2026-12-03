@@ -3,6 +3,7 @@
 from typing import Any
 
 from django.contrib.auth import get_user_model
+from django.db import transaction
 from django.db.models import F, Q, QuerySet, Window
 from django.db.models.functions import Lag
 from rest_framework.decorators import action
@@ -47,6 +48,10 @@ from apps.deliverables.serializers import (
     ReviewListSerializer,
     ReviewUpdateSerializer,
     SnapshotSerializer,
+)
+from apps.deliverables.tasks import (
+    notify_blogger_post_checked,
+    notify_business_post_submitted,
 )
 from apps.users.models import UserRole
 
@@ -97,6 +102,9 @@ class DeliverableViewSet(DRFResponseMixin, ViewSet):
         """POST /deliverables: the blogger submits a post."""
         deliverable: Deliverable = kwargs["serializer"].save()
         clear_post_analytics(deliverable)
+        transaction.on_commit(
+            lambda: notify_business_post_submitted.delay(deliverable.id)
+        )
         return self.get_drf_response(
             request=request,
             data=deliverable,
@@ -123,6 +131,9 @@ class DeliverableViewSet(DRFResponseMixin, ViewSet):
         # the blogger fixed the post -> the business must check it again
         if deliverable.status == Deliverable.Status.NEEDS_CHANGES:
             kwargs["serializer"].save(status=Deliverable.Status.SUBMITTED)
+            transaction.on_commit(
+                lambda: notify_business_post_submitted.delay(deliverable.id)
+            )
         else:
             kwargs["serializer"].save()
         clear_post_analytics(deliverable)
@@ -154,6 +165,7 @@ class DeliverableViewSet(DRFResponseMixin, ViewSet):
         deliverable.business_comment = kwargs["validated_data"]["comment"]
         deliverable.save(update_fields=["status", "business_comment", "updated_at"])
         clear_post_analytics(deliverable)
+        transaction.on_commit(lambda: notify_blogger_post_checked.delay(deliverable.id))
         return self.get_drf_response(
             request=request,
             data=deliverable,
@@ -179,6 +191,7 @@ class DeliverableViewSet(DRFResponseMixin, ViewSet):
         deliverable.business_comment = kwargs["validated_data"]["comment"]
         deliverable.save(update_fields=["status", "business_comment", "updated_at"])
         clear_post_analytics(deliverable)
+        transaction.on_commit(lambda: notify_blogger_post_checked.delay(deliverable.id))
         return self.get_drf_response(
             request=request,
             data=deliverable,
