@@ -138,7 +138,7 @@ class CustomUserAdmin(UserAdmin):
                 "fields": (
                     "full_name",
                     "role",
-                    "prefered_language",
+                    "preferred_language",
                 ),
             },
         ),

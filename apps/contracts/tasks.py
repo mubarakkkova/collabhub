@@ -48,7 +48,7 @@ def other_party(contract: Contract) -> Any | None:
 
 def send_in_language(user: Any, build: Callable[[], tuple[str, str]]) -> None:
     """Build the subject and the body in the user's language and send them."""
-    language: str = user.prefered_language or settings.LANGUAGE_CODE
+    language: str = user.preferred_language or settings.LANGUAGE_CODE
     with translation.override(language):
         subject, body = build()
     send_mail(subject, body, settings.DEFAULT_FROM_EMAIL, [user.email])

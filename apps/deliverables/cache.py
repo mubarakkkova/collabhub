@@ -4,6 +4,7 @@ from typing import Any
 
 from django.core.cache import cache
 
+from apps.contracts.cache import clear_summary
 from apps.contracts.models import Contract
 from apps.deliverables.models import Deliverable
 from apps.deliverables.services import blogger_analytics, contract_analytics
@@ -52,3 +53,4 @@ def clear_post_analytics(deliverable: Deliverable) -> None:
     """A post changed: its contract and its blogger must be counted again."""
     cache.delete(contract_analytics_key(deliverable.contract_id))
     clear_blogger_analytics(deliverable.contract.collaboration.blogger_id)
+    clear_summary(deliverable.contract_id)

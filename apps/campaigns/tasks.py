@@ -14,9 +14,7 @@ from apps.users.models import BloggerProfile
 
 def build_letter(campaign: Campaign) -> tuple[str, str]:
     """Subject and body of the letter, in the language that is active now."""
-    subject: str = _("New campaign in your niche: {title}").format(
-        title=campaign.title
-    )
+    subject: str = _("New campaign in your niche: {title}").format(title=campaign.title)
     body: str = _(
         "{company} is looking for bloggers in {niche} on {platform}.\n"
         "Budget: {budget} KZT. The campaign runs until {end_date}."
@@ -49,7 +47,7 @@ def notify_niche_bloggers(campaign_id: int) -> int:
         price_per_post__lte=campaign.budget,
         user__is_active=True,
     )
-    rows = receivers.values_list("user__email", "user__prefered_language")
+    rows = receivers.values_list("user__email", "user__preferred_language")
 
     messages: list[tuple[str, str, str, list[str]]] = []
     for email, language in rows:

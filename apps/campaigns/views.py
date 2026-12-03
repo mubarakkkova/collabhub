@@ -109,9 +109,7 @@ class CampaignViewSet(DRFResponseMixin, ViewSet):
         queryset: QuerySet = self.get_base_queryset()
         user: Any = request.user
         if user.is_authenticated and user.is_business:
-            return queryset.filter(
-                Q(status=CampaignStatus.ACTIVE) | Q(business=user)
-            )
+            return queryset.filter(Q(status=CampaignStatus.ACTIVE) | Q(business=user))
         return queryset.filter(status=CampaignStatus.ACTIVE)
 
     def apply_filters(self, queryset: QuerySet, request: DRFRequest) -> QuerySet:
@@ -245,9 +243,7 @@ class CampaignViewSet(DRFResponseMixin, ViewSet):
             paginator=self.get_paginator(),
         )
 
-    @action(
-        methods=("POST",), detail=True, url_path="activate", url_name="activate"
-    )
+    @action(methods=("POST",), detail=True, url_path="activate", url_name="activate")
     @find_queryset_object_by_query_pk(
         queryset=Campaign.objects.alive(),
         entity_name="Campaign",
@@ -309,9 +305,7 @@ class CampaignViewSet(DRFResponseMixin, ViewSet):
         if cached is not None:
             return DRFResponse(data=cached, status=HTTP_200_OK)
 
-        applications: QuerySet = campaign.collaborations.filter(
-            deleted_at__isnull=True
-        )
+        applications: QuerySet = campaign.collaborations.filter(deleted_at__isnull=True)
         rows = applications.values("status").annotate(count=Count("id"))
         counts: dict[str, int] = {row["status"]: row["count"] for row in rows}
         summary = applications.aggregate(average_offer=Avg("offered_price"))
@@ -386,9 +380,7 @@ class CampaignViewSet(DRFResponseMixin, ViewSet):
             many=True,
         )
 
-    @action(
-        methods=("GET",), detail=True, url_path="analytics", url_name="analytics"
-    )
+    @action(methods=("GET",), detail=True, url_path="analytics", url_name="analytics")
     @rate_limit(scope="user", limit=20, period="minute")
     @find_queryset_object_by_query_pk(
         queryset=Campaign.objects.alive(),
@@ -426,9 +418,7 @@ class CampaignViewSet(DRFResponseMixin, ViewSet):
             "comments": comments,
             "spent": spent,
             "engagement_rate": (
-                Decimal(likes + comments) * PERCENT / views
-                if views
-                else Decimal("0")
+                Decimal(likes + comments) * PERCENT / views if views else Decimal("0")
             ),
             "cpm": spent * CPM_BASE / views if views else Decimal("0"),
             "top_posts": posts.order_by("-views")[:TOP_POSTS_LIMIT],

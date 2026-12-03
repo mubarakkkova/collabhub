@@ -49,9 +49,25 @@ CELERY_ACCEPT_CONTENT = ["json"]
 CELERY_TASK_SERIALIZER = "json"
 CELERY_RESULT_SERIALIZER = "json"
 CELERY_BEAT_SCHEDULE = {
+    "users-cleanup-unverified-users": {
+        "task": "users.cleanup_unverified_users",
+        "schedule": crontab(hour=3, minute=0),
+    },
+    "collaborations-expire-stale": {
+        "task": "collaborations.expire_stale_collaborations",
+        "schedule": crontab(hour=3, minute=10),
+    },
     "deliverables-snapshot-stats": {
         "task": "deliverables.snapshot_deliverable_stats",
         "schedule": crontab(hour=3, minute=30),
+    },
+    "close-expired-campaigns-every-night": {
+        "task": "campaigns.close_expired_campaigns",
+        "schedule": crontab(hour=4, minute=0),
+    },
+    "contracts-remind-deadlines": {
+        "task": "contracts.remind_contract_deadlines",
+        "schedule": crontab(hour=9, minute=0),
     },
 }
 

@@ -38,7 +38,7 @@ def notify_business_post_submitted(deliverable_id: int) -> None:
         return
     collaboration: Any = deliverable.contract.collaboration
     business: Any = collaboration.campaign.business
-    with translation.override(business.prefered_language):
+    with translation.override(business.preferred_language):
         subject: str = _('New post for "%(title)s"') % {
             "title": collaboration.campaign.title,
         }
@@ -64,7 +64,7 @@ def notify_blogger_post_checked(deliverable_id: int) -> None:
         return
     collaboration: Any = deliverable.contract.collaboration
     blogger: Any = collaboration.blogger
-    with translation.override(blogger.prefered_language):
+    with translation.override(blogger.preferred_language):
         subject: str = _('Your post for "%(title)s": %(status)s') % {
             "title": collaboration.campaign.title,
             "status": deliverable.get_status_display(),
