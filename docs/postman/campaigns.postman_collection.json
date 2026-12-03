@@ -1,0 +1,1211 @@
+{
+  "info": {
+    "name": "CollabHub — campaigns (Birzhan)",
+    "description": "CollabHub — campaigns (часть Birzhan). Коллекция без скриптов.\n\n## Перед первым прогоном\n\nСкриптов нет, поэтому токены и id подставляются руками — один раз, во вкладке\nVariables этой коллекции.\n\n1. Запусти сервер и Redis.\n2. Получи три токена. Пока ветка users не влита в main, эндпоинта логина ещё\n   нет, поэтому токены берутся из shell:\n\n   python manage.py shell -c \"from rest_framework_simplejwt.tokens import RefreshToken; from apps.users.models import CustomUser; [print(u.email, u.role, str(RefreshToken.for_user(u).access_token)) for u in CustomUser.objects.all()[:5]]\"\n\n   После мёржа users используй папку «00 Auth» и копируй access из ответа.\n3. Заполни переменные:\n   - access_token — токен бизнеса-владельца\n   - other_token — токен ВТОРОГО бизнеса (без него половина проверок бессмысленна)\n   - blogger_token — токен блогера\n   - campaign_id — id ЧЕРНОВИКА, принадлежащего первому бизнесу\n   - disposable_id — id другого черновика того же бизнеса, он будет удалён\n   - active_campaign_id — id активной кампании с откликами, для папки 06\n   - niche_id, niche_slug — любая существующая ниша\n   - start_date, end_date — сегодня и +20 дней, формат YYYY-MM-DD\n   - past_date — дата раньше start_date, для проверки 400\n\n## Как запускать\n\nRunner → выбрать коллекцию → Run. Ожидаемый код стоит в имени каждого запроса,\nсверяй глазами колонку статусов.\n\n## Повторный прогон\n\nПапка 04 одноразовая: кампания проходит путь draft → active → closed и обратно\nсама не вернётся, поэтому второй прогон даст 409 вместо 200. Перед повтором\nверни состояние:\n\n   python manage.py shell -c \"from apps.campaigns.models import Campaign; Campaign.objects.filter(pk=CAMPAIGN_ID).update(status='draft'); Campaign.objects.filter(pk=DISPOSABLE_ID).update(deleted_at=None)\"\n\nПодставь свои id вместо CAMPAIGN_ID и DISPOSABLE_ID.\n",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "00 Auth — получить токены",
+      "description": "Три логина. Скопируй `access` из каждого ответа в переменные коллекции вручную: токен бизнеса в access_token, второго бизнеса в other_token, блогера в blogger_token. Пока ветка users не влита в main, этих эндпоинтов ещё нет — токены бери из shell, команда в описании коллекции.",
+      "item": [
+        {
+          "name": "Login — бизнес (владелец)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/users/v1/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "v1",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Скопируй access в переменную access_token.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{owner_email}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Login — второй бизнес",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/users/v1/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "v1",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Скопируй access в переменную other_token.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{other_email}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Login — блогер",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/users/v1/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "v1",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Скопируй access в переменную blogger_token.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{blogger_email}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "01 Публичный список — без токена",
+      "description": "Гость и блогер видят только кампании со статусом active.",
+      "item": [
+        {
+          "name": "01 GET /campaigns → 200",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/campaigns/v1/campaigns",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "campaigns",
+                "v1",
+                "campaigns"
+              ]
+            },
+            "description": "Обёртка count/next/previous/results. В results только active."
+          },
+          "response": []
+        },
+        {
+          "name": "02 GET /campaigns?platform=instagram → 200",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/campaigns/v1/campaigns?platform=instagram",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "campaigns",
+                "v1",
+                "campaigns"
+              ],
+              "query": [
+                {
+                  "key": "platform",
+                  "value": "instagram"
+                }
+              ]
+            },
+            "description": "Фильтр по площадке."
+          },
+          "response": []
+        },
+        {
+          "name": "03 GET /campaigns?niche={{niche_slug}} → 200",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/campaigns/v1/campaigns?niche={{niche_slug}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "campaigns",
+                "v1",
+                "campaigns"
+              ],
+              "query": [
+                {
+                  "key": "niche",
+                  "value": "{{niche_slug}}"
+                }
+              ]
+            },
+            "description": "Фильтр по слагу ниши. Тот же фильтр принимает и id."
+          },
+          "response": []
+        },
+        {
+          "name": "04 GET /campaigns?ordering=budget → 200",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/campaigns/v1/campaigns?ordering=budget",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "campaigns",
+                "v1",
+                "campaigns"
+              ],
+              "query": [
+                {
+                  "key": "ordering",
+                  "value": "budget"
+                }
+              ]
+            },
+            "description": "Сортировка по возрастанию бюджета."
+          },
+          "response": []
+        },
+        {
+          "name": "05 GET /campaigns?ordering=DROP TABLE → 200",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/campaigns/v1/campaigns?ordering=DROP%20TABLE",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "campaigns",
+                "v1",
+                "campaigns"
+              ],
+              "query": [
+                {
+                  "key": "ordering",
+                  "value": "DROP%20TABLE"
+                }
+              ]
+            },
+            "description": "Значение вне белого списка. Ожидаем 200 и обычную сортировку по дате, а НЕ 500."
+          },
+          "response": []
+        },
+        {
+          "name": "06 GET /campaigns?page_size=1 → 200",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/campaigns/v1/campaigns?page_size=1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "campaigns",
+                "v1",
+                "campaigns"
+              ],
+              "query": [
+                {
+                  "key": "page_size",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "В next должна появиться ссылка на вторую страницу."
+          },
+          "response": []
+        },
+        {
+          "name": "07 GET /campaigns?page_size=99999 → 200",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/campaigns/v1/campaigns?page_size=99999",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "campaigns",
+                "v1",
+                "campaigns"
+              ],
+              "query": [
+                {
+                  "key": "page_size",
+                  "value": "99999"
+                }
+              ]
+            },
+            "description": "max_page_size=100, больше ста записей вернуться не должно."
+          },
+          "response": []
+        },
+        {
+          "name": "08 GET /campaigns/{{campaign_id}} чужой draft → 401",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/campaigns/v1/campaigns/{{campaign_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "campaigns",
+                "v1",
+                "campaigns",
+                "{{campaign_id}}"
+              ]
+            },
+            "description": "Без токена DRF отвечает 401, а не 403 — это штатное поведение: сначала представься."
+          },
+          "response": []
+        },
+        {
+          "name": "09 GET /campaigns/abc → 400",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/campaigns/v1/campaigns/abc",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "campaigns",
+                "v1",
+                "campaigns",
+                "abc"
+              ]
+            },
+            "description": "{\"detail\": \"Campaign ID must be a number.\"} Ловит декоратор, без него был бы 500."
+          },
+          "response": []
+        },
+        {
+          "name": "10 GET /campaigns/9999 → 404",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/campaigns/v1/campaigns/9999",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "campaigns",
+                "v1",
+                "campaigns",
+                "9999"
+              ]
+            },
+            "description": "{\"detail\": \"Campaign with ID 9999 was not found.\"}"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "02 Чтение с токеном",
+      "description": "Владелец видит свои черновики, посторонний — нет.",
+      "item": [
+        {
+          "name": "11 GET /campaigns владельцем → 200",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "JWT {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/campaigns/v1/campaigns",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "campaigns",
+                "v1",
+                "campaigns"
+              ]
+            },
+            "description": "count больше, чем в запросе 01: добавились свои черновики."
+          },
+          "response": []
+        },
+        {
+          "name": "12 GET /campaigns/my → 200",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "JWT {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/campaigns/v1/campaigns/my",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "campaigns",
+                "v1",
+                "campaigns",
+                "my"
+              ]
+            },
+            "description": "Все свои кампании, любого статуса."
+          },
+          "response": []
+        },
+        {
+          "name": "13 GET /campaigns/my?status=draft → 200",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "JWT {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/campaigns/v1/campaigns/my?status=draft",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "campaigns",
+                "v1",
+                "campaigns",
+                "my"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "draft"
+                }
+              ]
+            },
+            "description": "Фильтры из шага 3 работают и здесь."
+          },
+          "response": []
+        },
+        {
+          "name": "14 GET /campaigns/my блогером → 403",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "JWT {{blogger_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/campaigns/v1/campaigns/my",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "campaigns",
+                "v1",
+                "campaigns",
+                "my"
+              ]
+            },
+            "description": "{\"detail\": \"Only a business can do this\"} — has_permission."
+          },
+          "response": []
+        },
+        {
+          "name": "15 GET /campaigns/{{campaign_id}} владельцем → 200",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "JWT {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/campaigns/v1/campaigns/{{campaign_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "campaigns",
+                "v1",
+                "campaigns",
+                "{{campaign_id}}"
+              ]
+            },
+            "description": "Свой черновик виден. В ответе есть description, days_left, updated_at — это CampaignDetailSerializer."
+          },
+          "response": []
+        },
+        {
+          "name": "16 GET /campaigns/{{campaign_id}} посторонним → 403",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "JWT {{other_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/campaigns/v1/campaigns/{{campaign_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "campaigns",
+                "v1",
+                "campaigns",
+                "{{campaign_id}}"
+              ]
+            },
+            "description": "CanViewCampaign.has_object_permission: {\"detail\": \"This campaign is not published yet.\"}"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "03 Создание и изменение",
+      "description": "owner from request.user: поля business в теле нет и быть не должно.",
+      "item": [
+        {
+          "name": "17 POST /campaigns → 201",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "JWT {{access_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/campaigns/v1/campaigns",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "campaigns",
+                "v1",
+                "campaigns"
+              ]
+            },
+            "description": "В ответе business — это владелец токена, а не то, что прислали в теле.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Postman run campaign\",\n  \"description\": \"Создана прогоном коллекции\",\n  \"niche\": \"{{niche_id}}\",\n  \"platform\": \"instagram\",\n  \"budget\": \"450000\",\n  \"start_date\": \"{{start_date}}\",\n  \"end_date\": \"{{end_date}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "18 POST /campaigns даты наоборот → 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "JWT {{access_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/campaigns/v1/campaigns",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "campaigns",
+                "v1",
+                "campaigns"
+              ]
+            },
+            "description": "{\"end_date\": [\"The end date cannot be earlier than the start date.\"]} Если пришло 500 с IntegrityError — нет validate() в сериализаторе.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Broken dates\",\n  \"description\": \"Создана прогоном коллекции\",\n  \"niche\": \"{{niche_id}}\",\n  \"platform\": \"instagram\",\n  \"budget\": \"450000\",\n  \"start_date\": \"{{start_date}}\",\n  \"end_date\": \"{{past_date}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "19 POST /campaigns блогером → 403",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "JWT {{blogger_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/campaigns/v1/campaigns",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "campaigns",
+                "v1",
+                "campaigns"
+              ]
+            },
+            "description": "Роль проверяется до того, как дело дойдёт до объекта.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Postman run campaign\",\n  \"description\": \"Создана прогоном коллекции\",\n  \"niche\": \"{{niche_id}}\",\n  \"platform\": \"instagram\",\n  \"budget\": \"450000\",\n  \"start_date\": \"{{start_date}}\",\n  \"end_date\": \"{{end_date}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "20 PATCH /campaigns/{{campaign_id}} владельцем → 200",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "JWT {{access_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/campaigns/v1/campaigns/{{campaign_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "campaigns",
+                "v1",
+                "campaigns",
+                "{{campaign_id}}"
+              ]
+            },
+            "description": "Частичное обновление, partial=True ставит декоратор.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Переименовано прогоном коллекции\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "21 PATCH /campaigns/{{campaign_id}} посторонним → 403",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "JWT {{other_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/campaigns/v1/campaigns/{{campaign_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "campaigns",
+                "v1",
+                "campaigns",
+                "{{campaign_id}}"
+              ]
+            },
+            "description": "IsCampaignOwner. Если пришло 200 — забыт check_object_permissions в partial_update.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Hacked by a stranger\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "04 Жизненный цикл",
+      "description": "Порядок важен: эти шесть запросов проходят один раз и меняют состояние кампании. Перед повторным прогоном верни ей статус draft.",
+      "item": [
+        {
+          "name": "22 POST /activate посторонним → 403",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "JWT {{other_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/campaigns/v1/campaigns/{{campaign_id}}/activate",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "campaigns",
+                "v1",
+                "campaigns",
+                "{{campaign_id}}",
+                "activate"
+              ]
+            },
+            "description": "Права проверяются раньше, чем состояние."
+          },
+          "response": []
+        },
+        {
+          "name": "23 POST /activate владельцем → 200",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "JWT {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/campaigns/v1/campaigns/{{campaign_id}}/activate",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "campaigns",
+                "v1",
+                "campaigns",
+                "{{campaign_id}}",
+                "activate"
+              ]
+            },
+            "description": "В ответе \"status\": \"active\"."
+          },
+          "response": []
+        },
+        {
+          "name": "24 POST /activate повторно → 409",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "JWT {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/campaigns/v1/campaigns/{{campaign_id}}/activate",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "campaigns",
+                "v1",
+                "campaigns",
+                "{{campaign_id}}",
+                "activate"
+              ]
+            },
+            "description": "{\"detail\": \"Only a draft campaign can be activated.\"} Если пришло 200 — нет проверки текущего статуса в модели."
+          },
+          "response": []
+        },
+        {
+          "name": "25 POST /close → 200",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "JWT {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/campaigns/v1/campaigns/{{campaign_id}}/close",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "campaigns",
+                "v1",
+                "campaigns",
+                "{{campaign_id}}",
+                "close"
+              ]
+            },
+            "description": "В ответе \"status\": \"closed\"."
+          },
+          "response": []
+        },
+        {
+          "name": "26 POST /close повторно → 409",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "JWT {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/campaigns/v1/campaigns/{{campaign_id}}/close",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "campaigns",
+                "v1",
+                "campaigns",
+                "{{campaign_id}}",
+                "close"
+              ]
+            },
+            "description": "{\"detail\": \"The campaign is already closed.\"}"
+          },
+          "response": []
+        },
+        {
+          "name": "27 PATCH закрытой кампании → 403",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "JWT {{access_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/campaigns/v1/campaigns/{{campaign_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "campaigns",
+                "v1",
+                "campaigns",
+                "{{campaign_id}}"
+              ]
+            },
+            "description": "CampaignIsEditable: {\"detail\": \"A closed campaign cannot be changed.\"} Владелец, но менять нельзя.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"После закрытия\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "05 Удаление",
+      "description": "Soft delete: строка остаётся в базе с заполненным deleted_at.",
+      "item": [
+        {
+          "name": "28 DELETE /campaigns/{{disposable_id}} посторонним → 403",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "JWT {{other_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/campaigns/v1/campaigns/{{disposable_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "campaigns",
+                "v1",
+                "campaigns",
+                "{{disposable_id}}"
+              ]
+            },
+            "description": "IsCampaignOwner."
+          },
+          "response": []
+        },
+        {
+          "name": "29 DELETE /campaigns/{{disposable_id}} владельцем → 204",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "JWT {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/campaigns/v1/campaigns/{{disposable_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "campaigns",
+                "v1",
+                "campaigns",
+                "{{disposable_id}}"
+              ]
+            },
+            "description": "Тела в ответе нет."
+          },
+          "response": []
+        },
+        {
+          "name": "30 GET /campaigns/{{disposable_id}} после удаления → 404",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "JWT {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/campaigns/v1/campaigns/{{disposable_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "campaigns",
+                "v1",
+                "campaigns",
+                "{{disposable_id}}"
+              ]
+            },
+            "description": "Из API пропала. В админке строка на месте, deleted_at заполнен — это и есть доказательство soft delete."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "06 B3 — заработает после шагов 6-8",
+      "description": "Эти три эндпоинта ещё не написаны, сейчас отдадут 404 от роутера. Папка лежит готовой, чтобы не собирать её потом заново.",
+      "item": [
+        {
+          "name": "31 GET /campaigns/{{active_campaign_id}}/stats → 200",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "JWT {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/campaigns/v1/campaigns/{{active_campaign_id}}/stats",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "campaigns",
+                "v1",
+                "campaigns",
+                "{{active_campaign_id}}",
+                "stats"
+              ]
+            },
+            "description": "Шаг 6. Ожидаем total, sent, accepted, rejected, average_offer. rejected должен быть равен 0, а не отсутствовать."
+          },
+          "response": []
+        },
+        {
+          "name": "32 GET /recommended-bloggers → 200",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "JWT {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/campaigns/v1/campaigns/{{active_campaign_id}}/recommended-bloggers",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "campaigns",
+                "v1",
+                "campaigns",
+                "{{active_campaign_id}}",
+                "recommended-bloggers"
+              ]
+            },
+            "description": "Шаг 7. Отсортировано по убыванию followers. Те, кто уже откликнулся, в выдаче не появляются."
+          },
+          "response": []
+        },
+        {
+          "name": "33 GET /analytics → 200",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "JWT {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/campaigns/v1/campaigns/{{active_campaign_id}}/analytics",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "campaigns",
+                "v1",
+                "campaigns",
+                "{{active_campaign_id}}",
+                "analytics"
+              ]
+            },
+            "description": "Шаг 8. Сверь spent вручную: это сумма контрактов, а не сумма, умноженная на число публикаций."
+          },
+          "response": []
+        },
+        {
+          "name": "34 GET /analytics чужой кампании → 403",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "JWT {{other_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/campaigns/v1/campaigns/{{active_campaign_id}}/analytics",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "campaigns",
+                "v1",
+                "campaigns",
+                "{{active_campaign_id}}",
+                "analytics"
+              ]
+            },
+            "description": "IsCampaignOwner на всех трёх эндпоинтах B3."
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000"
+    },
+    {
+      "key": "access_token",
+      "value": ""
+    },
+    {
+      "key": "other_token",
+      "value": ""
+    },
+    {
+      "key": "blogger_token",
+      "value": ""
+    },
+    {
+      "key": "campaign_id",
+      "value": ""
+    },
+    {
+      "key": "disposable_id",
+      "value": ""
+    },
+    {
+      "key": "active_campaign_id",
+      "value": ""
+    },
+    {
+      "key": "niche_id",
+      "value": "1"
+    },
+    {
+      "key": "niche_slug",
+      "value": "beauty"
+    },
+    {
+      "key": "start_date",
+      "value": ""
+    },
+    {
+      "key": "end_date",
+      "value": ""
+    },
+    {
+      "key": "past_date",
+      "value": ""
+    },
+    {
+      "key": "owner_email",
+      "value": ""
+    },
+    {
+      "key": "other_email",
+      "value": ""
+    },
+    {
+      "key": "blogger_email",
+      "value": ""
+    },
+    {
+      "key": "password",
+      "value": ""
+    }
+  ]
+}
