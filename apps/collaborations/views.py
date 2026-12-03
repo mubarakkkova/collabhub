@@ -32,9 +32,14 @@ from apps.collaborations.cache import (
     history_key,
     reset_incoming,
 )
-from apps.collaborations.models import Collaboration, CollaborationStatus
+from apps.collaborations.models import (
+    Collaboration,
+    CollaborationStatus,
+    CollaborationStatusHistory,
+)
 from apps.collaborations.permissions import (
     CollaborationIsPending,
+    IsAdminOrParticipantReadOnly,
     IsCampaignOwnerOfCollaboration,
     IsCollaborationBlogger,
     IsCollaborationParticipant,
@@ -59,6 +64,9 @@ from apps.users.permissions import IsBlogger, IsBusiness
 COLLABORATIONS: QuerySet = Collaboration.objects.alive().select_related(
     "campaign",
     "blogger",
+)
+HISTORY: QuerySet = CollaborationStatusHistory.objects.alive().select_related(
+    "collaboration__campaign",
 )
 
 
@@ -360,3 +368,84 @@ class CollaborationViewSet(DRFResponseMixin, ViewSet):
             data = StatusHistorySerializer(rows, many=True).data
             cache.set(key, data, HISTORY_TIMEOUT)
         return DRFResponse(data=data)
+
+
+class StatusHistorViewSet(DRFResponseMixin, ViewSet):
+    """CRUD of the status history: participants read, only an admin writes."""
+
+    permission_classes = IsAdminOrParticipantReadOnly
+    pagination_class = PageNumberPagination
+
+    def list(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
+        """GET status-history: rows of my collaborations, ?collaboration=."""
+        queryset: QuerySet = HISTORY.all()
+        user: Any = request.user
+        if not user.is_staff:
+            queryset = queryset.filter(
+                Q(collaboration__blogger=user)
+                | Q(collaboration__campaign__business=user)
+            )
+        collaboration_id: str = request.query_params.get("collaboration", "")
+        if collaboration_id.isdigit():
+            queryset = queryset.filter(collaboration_id=collaboration_id)
+        return self.get_drf_response(
+            request=request,
+            data=queryset,
+            serializer_class=StatusHistorySerializer,
+            many=True,
+            paginator=self.pagination_class(),
+        )
+
+    @find_queryset_object_by_query_pk(HISTORY, "Status history")
+    def retrive(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
+        """GET status-history/<pk>."""
+        row: CollaborationStatusHistory = kwargs["object"]
+        self.check_object_permissions(request, row)
+        return self.get_drf_response(
+            request=request,
+            data=row,
+            serializer_class=StatusHistorViewSet,
+        )
+
+    @validate_serializer_data(StatusHistorySerializer)
+    def create(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
+        """POST status-history: an admin adds a row by hand."""
+        row: CollaborationStatusHistory = kwargs["serializer"].save()
+        clear_history(row.collaboration_id)
+        return self.get_drf_response(
+            request=request,
+            data=row,
+            serializer_class=StatusHistorySerializer,
+            status_code=HTTP_201_CREATED,
+        )
+
+    @find_queryset_object_by_query_pk(HISTORY, "Status history")
+    @validate_serializer_data(StatusHistorySerializer)
+    def update(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
+        """PUT status-history/<pk>: an admin fixes a row."""
+        self.check_object_permissions(request, kwargs["object"])
+        row: CollaborationStatusHistory = kwargs["serializer"].save()
+        clear_history(row.collaboration_id)
+        return self.get_drf_response(
+            request=request,
+            data=row,
+            serializer_class=StatusHistorySerializer,
+        )
+
+    def partial_update(
+        self,
+        request: DRFRequest,
+        *args: Any,
+        **kwargs: Any,
+    ) -> DRFResponse:
+        """PATCH status-history/<pk>."""
+        return self.update(request, *args, **kwargs)
+
+    @find_queryset_object_by_query_pk(HISTORY, "Status history")
+    def destroy(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
+        """DELETE status-history/<pk>: soft delete by an admin."""
+        row: CollaborationStatusHistory = kwargs["object"]
+        self.check_object_permissions(request, row)
+        row.delete()
+        clear_history(row.collaboration_id)
+        return DRFResponse(status=HTTP_204_NO_CONTENT)
