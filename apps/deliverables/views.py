@@ -20,6 +20,12 @@ from apps.abstracts.decorators import (
 from apps.abstracts.mixins import DRFResponseMixin
 from apps.contracts.models import Contract
 from apps.deliverables.models import Deliverable, DeliverableStatsSnapshot, Review
+from apps.deliverables.permissions import (
+    IsContractParticipant,
+    IsDeliverableBlogger,
+    IsDeliverableBusiness,
+    IsReviewAuthor,
+)
 from apps.deliverables.serializers import (
     BloggerAnalyticsSerializer,
     ContractAnalyticsSerializer,
@@ -55,6 +61,14 @@ class DeliverableViewSet(DRFResponseMixin, ViewSet):
 
     queryset = Deliverable.objects.alive()
 
+    def get_permissions(self) -> list[BasePermission]:
+        """Blogger changes posts, business checks them, participants read."""
+        if self.action in ("create", "update", "partial_update", "destroy"):
+            return [IsAuthenticated(), IsDeliverableBlogger()]
+        if self.action in ("approve", "request_changes"):
+            return [IsAuthenticated(), IsDeliverableBusiness()]
+        return [IsAuthenticated(), IsContractParticipant()]
+
     def list(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
         """GET /deliverables: posts of the contracts where I take part."""
         deliverables: QuerySet[Deliverable] = self.queryset.filter(
@@ -85,6 +99,7 @@ class DeliverableViewSet(DRFResponseMixin, ViewSet):
     @find_queryset_object_by_query_pk(queryset=queryset, entity_name="Deliverable")
     def retrieve(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
         """GET /deliverables/<pk>: one post."""
+        self.check_object_permissions(request, kwargs["object"])
         return self.get_drf_response(
             request=request,
             data=kwargs["object"],
@@ -95,6 +110,7 @@ class DeliverableViewSet(DRFResponseMixin, ViewSet):
     @validate_serializer_data(serializer_class=DeliverableUpdateSerializer)
     def update(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
         """PUT and PATCH /deliverables/<pk>: the blogger changes the post."""
+        self.check_object_permissions(request, kwargs["object"])
         deliverable: Deliverable = kwargs["object"]
         # the blogger fixed the post -> the business must check it again
         if deliverable.status == Deliverable.Status.NEEDS_CHANGES:
@@ -112,6 +128,7 @@ class DeliverableViewSet(DRFResponseMixin, ViewSet):
     @find_queryset_object_by_query_pk(queryset=queryset, entity_name="Deliverable")
     def destroy(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
         """DELETE /deliverables/<pk>: soft delete of a post."""
+        self.check_object_permissions(request, kwargs["object"])
         kwargs["object"].delete()
         return DRFResponse(status=HTTP_204_NO_CONTENT)
 
@@ -120,6 +137,7 @@ class DeliverableViewSet(DRFResponseMixin, ViewSet):
     @validate_serializer_data(serializer_class=DeliverableApproveSerializer)
     def approve(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
         """POST /deliverables/<pk>/approve: the business accepts the post."""
+        self.check_object_permissions(request, kwargs["object"])
         deliverable: Deliverable = kwargs["object"]
         deliverable.status = Deliverable.Status.APPROVED
         deliverable.business_comment = kwargs["validated_data"]["comment"]
@@ -142,6 +160,7 @@ class DeliverableViewSet(DRFResponseMixin, ViewSet):
         self, request: DRFRequest, *args: Any, **kwargs: Any
     ) -> DRFResponse:
         """POST /deliverables/<pk>/request-changes: send the post back."""
+        self.check_object_permissions(request, kwargs["object"])
         deliverable: Deliverable = kwargs["object"]
         deliverable.status = Deliverable.Status.NEEDS_CHANGES
         deliverable.business_comment = kwargs["validated_data"]["comment"]
@@ -156,6 +175,7 @@ class DeliverableViewSet(DRFResponseMixin, ViewSet):
     @find_queryset_object_by_query_pk(queryset=queryset, entity_name="Deliverable")
     def growth(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
         """GET /deliverables/<pk>/growth: numbers of the post by day."""
+        self.check_object_permissions(request, kwargs["object"])
         deliverable: Deliverable = kwargs["object"]
         by_day: QuerySet[DeliverableStatsSnapshot] = (
             deliverable.snapshots.filter(deleted_at__isnull=True)
@@ -180,6 +200,12 @@ class ReviewViewSet(DRFResponseMixin, ViewSet):
     """Reviews after a completed contract."""
 
     queryset = Review.objects.alive()
+
+    def get_permissions(self) -> list[BasePermission]:
+        """The author changes a review, both sides of the contract read it."""
+        if self.action in ("update", "partial_update", "destroy"):
+            return [IsAuthenticated(), IsReviewAuthor()]
+        return [IsAuthenticated(), IsContractParticipant()]
 
     def list(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
         """GET /reviews: reviews written by me or about me."""
@@ -209,6 +235,7 @@ class ReviewViewSet(DRFResponseMixin, ViewSet):
     @find_queryset_object_by_query_pk(queryset=queryset, entity_name="Review")
     def retrieve(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
         """GET /reviews/<pk>: one review."""
+        self.check_object_permissions(request, kwargs["object"])
         return self.get_drf_response(
             request=request,
             data=kwargs["object"],
@@ -219,6 +246,7 @@ class ReviewViewSet(DRFResponseMixin, ViewSet):
     @validate_serializer_data(serializer_class=ReviewUpdateSerializer)
     def update(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
         """PUT and PATCH /reviews/<pk>: the author changes the review."""
+        self.check_object_permissions(request, kwargs["object"])
         review: Review = kwargs["serializer"].save()
         return self.get_drf_response(
             request=request,
@@ -231,6 +259,7 @@ class ReviewViewSet(DRFResponseMixin, ViewSet):
     @find_queryset_object_by_query_pk(queryset=queryset, entity_name="Review")
     def destroy(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
         """DELETE /reviews/<pk>: soft delete of a review."""
+        self.check_object_permissions(request, kwargs["object"])
         kwargs["object"].delete()
         return DRFResponse(status=HTTP_204_NO_CONTENT)
 
@@ -243,7 +272,7 @@ class SnapshotViewSet(DRFResponseMixin, ViewSet):
     def get_permissions(self) -> list[BasePermission]:
         """Read: any logged-in user. Create, change, delete: only the admin."""
         if self.action in ("list", "retrieve"):
-            return [IsAuthenticated()]
+            return [IsAuthenticated(), IsContractParticipant()]
         return [IsAdminUser()]
 
     def list(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
@@ -276,6 +305,7 @@ class SnapshotViewSet(DRFResponseMixin, ViewSet):
     @find_queryset_object_by_query_pk(queryset=queryset, entity_name="Snapshot")
     def retrieve(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
         """GET /snapshots/<pk>: one snapshot."""
+        self.check_object_permissions(request, kwargs["object"])
         return self.get_drf_response(
             request=request,
             data=kwargs["object"],
@@ -286,6 +316,7 @@ class SnapshotViewSet(DRFResponseMixin, ViewSet):
     @validate_serializer_data(serializer_class=SnapshotSerializer)
     def update(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
         """PUT and PATCH /snapshots/<pk>: only the admin."""
+        self.check_object_permissions(request, kwargs["object"])
         snapshot: DeliverableStatsSnapshot = kwargs["serializer"].save()
         return self.get_drf_response(
             request=request,
@@ -298,6 +329,7 @@ class SnapshotViewSet(DRFResponseMixin, ViewSet):
     @find_queryset_object_by_query_pk(queryset=queryset, entity_name="Snapshot")
     def destroy(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
         """DELETE /snapshots/<pk>: only the admin, soft delete."""
+        self.check_object_permissions(request, kwargs["object"])
         kwargs["object"].delete()
         return DRFResponse(status=HTTP_204_NO_CONTENT)
 
@@ -306,10 +338,12 @@ class ContractAnalyticsViewSet(DRFResponseMixin, ViewSet):
     """Results of one contract for its participants."""
 
     queryset = Contract.objects.alive()
+    permission_classes = (IsAuthenticated, IsContractParticipant)
 
     @find_queryset_object_by_query_pk(queryset=queryset, entity_name="Contract")
     def retrieve(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
         """GET /analytics/contracts/<pk>: posts, views, ER and CPM."""
+        self.check_object_permissions(request, kwargs["object"])
         return self.get_drf_response(
             request=request,
             data=contract_analytics(kwargs["object"]),
