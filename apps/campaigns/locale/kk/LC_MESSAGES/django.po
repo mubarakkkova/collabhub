@@ -116,3 +116,6 @@ msgid ""
 msgstr ""
 "{company} {platform} алаңында {niche} нишасынан блогер іздеп жатыр.\n"
 "Бюджет: {budget} теңге. Науқан {end_date} дейін жүреді."
+
+msgid "Only a business account can work with campaigns."
+msgstr "Науқандармен тек бизнес аккаунт жұмыс істей алады."
