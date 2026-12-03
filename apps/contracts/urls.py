@@ -8,17 +8,7 @@ from apps.contracts.views import ContractItemViewSet, ContractViewSet
 router: DefaultRouter = DefaultRouter(trailing_slash=False)
 router.register("contracts", ContractViewSet, basename="contract")
 
-contract_items = ContractItemViewSet.as_view(
-    {"get": "list", "post": "create"},
-)
-contract_item = ContractItemViewSet.as_view(
-    {
-        "get": "retrieve",
-        "put": "update",
-        "patch": "partial_update",
-        "delete": "destroy",
-    },
-)
+
 
 urlpatterns: list[URLPattern | URLResolver] = [
     path(

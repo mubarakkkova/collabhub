@@ -84,21 +84,3 @@ class IsContractBlogger(BasePermission):
         """The contract belongs to this blogger."""
         return get_contract(obj).blogger_id == request.user.id
 
-
-class ContractIsDraft(BasePermission):
-    """A contract and its items can change only while the contract is a draft."""
-
-    message = _("Only a contract with the status 'draft' can be changed.")
-
-    def has_permission(self, request: DRFRequest, view: Any) -> bool:
-        """Nothing to check before the object is found."""
-        return True
-
-    def has_object_permission(
-        self,
-        request: DRFRequest,
-        view: Any,
-        obj: Contract | ContractItem,
-    ) -> bool:
-        """The status of the contract is still 'draft'."""
-        return get_contract(obj).status == ContractStatus.DRAFT

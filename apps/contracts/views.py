@@ -221,23 +221,7 @@ class ContractViewSet(DRFResponseMixin, ViewSet):
             )
         return self.detail_response(request, locked.id)
 
-    # ---------------- CRUD ----------------
-
-    def list(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
-        """GET contracts: the contracts the user is allowed to see, ?status=."""
-        return self.filtered_list(request, self.visible_for(request.user))
-
-    @find_queryset_object_by_query_pk(CONTRACTS, "Contract")
-    def retrieve(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
-        """GET contracts/<pk>: one contract for its participants."""
-        contract: Contract = kwargs["object"]
-        self.check_object_permissions(request, contract)
-        return self.get_drf_response(
-            request=request,
-            data=contract,
-            serializer_class=ContractDetailSerializer,
-        )
-
+    
     @rate_limit(scope="user", limit=CREATE_LIMIT_PER_MINUTE, period="minute")
     def create(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
         """POST contracts: the business creates a draft for an accepted application.

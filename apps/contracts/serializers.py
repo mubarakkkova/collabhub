@@ -129,22 +129,6 @@ class ContractListSerializer(ModelSerializer):
         )
 
 
-class ContractDetailSerializer(ContractListSerializer):
-    """Full view of one contract with its items."""
-
-    items = ContractItemSerializer(source="alive_items", many=True, read_only=True)
-
-    class Meta(ContractListSerializer.Meta):
-        """Meta class for ContractDetailSerializer."""
-
-        fields = ContractListSerializer.Meta.fields + (
-            "items",
-            "cancel_reason",
-            "cancelled_by",
-            "cancelled_at",
-            "updated_at",
-        )
-
 
 def validate_deadline_not_in_past(deadline: date) -> date:
     """The deadline cannot be earlier than today."""

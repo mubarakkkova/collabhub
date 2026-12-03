@@ -8,24 +8,6 @@ SUMMARY_KEY = "contracts:summary:{contract_id}"
 SUMMARY_TIMEOUT = 60 * 10  # 10 minutes
 
 
-def summary_key(contract_id: int) -> str:
-    """Key of the cached summary of one contract."""
-    return SUMMARY_KEY.format(contract_id=contract_id)
-
-
-def get_summary(contract_id: int) -> dict[str, Any] | None:
-    """Return the cached summary or None if it is not in Redis."""
-    return cache.get(summary_key(contract_id))
-
-
-def set_summary(contract_id: int, data: dict[str, Any]) -> None:
-    """Put the summary into Redis for 10 minutes."""
-    cache.set(summary_key(contract_id), data, timeout=SUMMARY_TIMEOUT)
-
-
-def clear_summary(contract_id: int) -> None:
-    """Drop the cached summary after items or status changed."""
-    cache.delete(summary_key(contract_id))
 
 
 REMINDER_KEY = "contracts:reminder:{kind}:{contract_id}:{day}"

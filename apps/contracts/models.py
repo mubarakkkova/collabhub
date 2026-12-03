@@ -44,14 +44,6 @@ class ContentType(TextChoices):
     STORY = "story", _("Story")
 
 
-# Which status can go to which. Every other transition is forbidden.
-CONTRACT_TRANSITIONS: dict[str, tuple[str, ...]] = {
-    ContractStatus.DRAFT: (ContractStatus.AGREED, ContractStatus.CANCELLED),
-    ContractStatus.AGREED: (ContractStatus.IN_PROGRESS, ContractStatus.CANCELLED),
-    ContractStatus.IN_PROGRESS: (ContractStatus.COMPLETED, ContractStatus.CANCELLED),
-    ContractStatus.COMPLETED: (),
-    ContractStatus.CANCELLED: (),
-}
 
 # A "live" contract: not soft deleted and not cancelled.
 # Only one live contract can exist for one collaboration.
@@ -141,46 +133,7 @@ class Contract(AbstractBaseModel):
             "status": self.get_status_display(),
         }
 
-    # ---------------- Parties of the contract ----------------
-
-    @property
-    def business_id(self) -> int:
-        """Id of the business that owns the campaign of the contract."""
-        return self.collaboration.campaign.business_id
-
-    @property
-    def blogger_id(self) -> int:
-        """Id of the blogger who sent the collaboration."""
-        return self.collaboration.blogger_id
-
-    def is_participant(self, user: Any) -> bool:
-        """Return True if the user is the business or the blogger."""
-        return user.id in (self.business_id, self.blogger_id)
-
-    # ---------------- Status ----------------
-
-    def can_move_to(self, new_status: str) -> bool:
-        """Return True if the status can change from the current to new_status."""
-        return new_status in CONTRACT_TRANSITIONS.get(self.status, ())
-
-    # ---------------- Items ----------------
-
-    def alive_items(self) -> QuerySet:
-        """Items of the contract that are not soft deleted."""
-        return self.items.filter(deleted_at__isnull=True)
-
-    def items_total(self) -> Decimal:
-        """Sum of quantity * price over the alive items."""
-        total: Any = self.alive_items().aggregate(
-            total=Sum(F("quantity") * F("price"), default=Decimal("0.00")),
-        )["total"]
-        return Decimal(total).quantize(Decimal("0.01"))
-
-    def recalculate_total(self) -> Decimal:
-        """Write the sum of the items into total_amount and return it."""
-        self.total_amount = self.items_total()
-        self.save(update_fields=("total_amount", "updated_at"))
-        return self.total_amount
+    
 
 
 class ContractItem(AbstractBaseModel):
