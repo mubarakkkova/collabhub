@@ -1,0 +1,118 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-03 16:18+0500\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n!=1);\n"
+
+msgid "Instagram"
+msgstr "Instagram"
+
+msgid "Tiktok"
+msgstr "TikTok"
+
+msgid "Youtube"
+msgstr "YouTube"
+
+msgid "Telegram"
+msgstr "Telegram"
+
+msgid "Draft"
+msgstr "Жоба"
+
+msgid "Active"
+msgstr "Белсенді"
+
+msgid "Closed"
+msgstr "Жабық"
+
+msgid "business"
+msgstr "бизнес"
+
+msgid "niche"
+msgstr "ниша"
+
+msgid "title"
+msgstr "атауы"
+
+msgid "description"
+msgstr "сипаттамасы"
+
+msgid "platform"
+msgstr "алаң"
+
+msgid "budget"
+msgstr "бюджет"
+
+msgid "Total budget of the campaign, KZT"
+msgstr "Науқанның жалпы бюджеті, теңге"
+
+msgid "start date"
+msgstr "басталу күні"
+
+msgid "First day of the campaign"
+msgstr "Науқанның бірінші күні"
+
+msgid "end date"
+msgstr "аяқталу күні"
+
+msgid "Last day of the campaign"
+msgstr "Науқанның соңғы күні"
+
+msgid "status"
+msgstr "мәртебесі"
+
+msgid "campaign"
+msgstr "науқан"
+
+msgid "campaigns"
+msgstr "науқандар"
+
+msgid "Only a draft campaign can be activated."
+msgstr "Тек жоба күйіндегі науқанды іске қосуға болады."
+
+msgid "The end date of the campaign is already in the past."
+msgstr "Науқанның аяқталу күні өтіп кеткен."
+
+msgid "The campaign is already closed."
+msgstr "Науқан әлдеқашан жабылған."
+
+msgid "Only the owner of the campaign can do this."
+msgstr "Мұны тек науқан иесі жасай алады."
+
+msgid "A closed campaign cannot be changed."
+msgstr "Жабық науқанды өзгертуге болмайды."
+
+msgid "This campaign is not published yet."
+msgstr "Бұл науқан әлі жарияланбаған."
+
+msgid "Budget must be greater than zero."
+msgstr "Бюджет нөлден үлкен болуы керек."
+
+msgid "End date cannot be earlier than start date."
+msgstr "Аяқталу күні басталу күнінен ерте бола алмайды."
+
+#, python-brace-format
+msgid "New campaign in your niche: {title}"
+msgstr "Сіздің нишада жаңа науқан: {title}"
+
+#, python-brace-format
+msgid ""
+"{company} is looking for bloggers in {niche} on {platform}.\n"
+"Budget: {budget} KZT. The campaign runs until {end_date}."
+msgstr ""
+"{company} {platform} алаңында {niche} нишасынан блогер іздеп жатыр.\n"
+"Бюджет: {budget} теңге. Науқан {end_date} дейін жүреді."

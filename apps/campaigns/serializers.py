@@ -3,6 +3,7 @@
 from decimal import Decimal
 from typing import Any
 
+from django.utils.translation import gettext_lazy as _
 from rest_framework.serializers import (
     CharField,
     DecimalField,
@@ -92,7 +93,7 @@ class CampaignWriteSerializer(ModelSerializer):
     def validate_budget(self, value: Decimal) -> Decimal:
         """Budget must be positive."""
         if value <= 0:
-            raise ValidationError("Budget must be greater than zero.")
+            raise ValidationError(_("Budget must be greater than zero."))
         return value
 
     def validate(self, attrs: dict[str, Any]) -> dict[str, Any]:
@@ -107,7 +108,7 @@ class CampaignWriteSerializer(ModelSerializer):
         )
         if start_date and end_date and end_date < start_date:
             raise ValidationError(
-                {"end_date": "End date cannot be earlier than start date."}
+                {"end_date": _("End date cannot be earlier than start date.")}
             )
         return attrs
 
