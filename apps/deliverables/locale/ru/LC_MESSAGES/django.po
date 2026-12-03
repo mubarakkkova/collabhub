@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 17:46+0500\n"
+"POT-Creation-Date: 2026-12-03 17:50+0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -18,53 +18,53 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=4; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : n%10==0 || (n%10>=5 && n%10<=9) || (n%100>=11 && n%100<=14)? 2 : 3);\n"
 
-#: apps/deliverables/admin.py:54
+#: apps/deliverables/admin.py:55
 msgid "Publication"
 msgstr "Публикация"
 
-#: apps/deliverables/admin.py:55
+#: apps/deliverables/admin.py:56
 msgid "Statistics"
 msgstr "Статистика"
 
-#: apps/deliverables/admin.py:56
+#: apps/deliverables/admin.py:57
 msgid "Review by business"
 msgstr "Проверка бизнесом"
 
-#: apps/deliverables/admin.py:58
+#: apps/deliverables/admin.py:59
 msgid "Date and time information"
 msgstr "Дата и время"
 
-#: apps/deliverables/admin.py:63
+#: apps/deliverables/admin.py:64
 msgid "Post"
 msgstr "Пост"
 
-#: apps/deliverables/admin.py:67
+#: apps/deliverables/admin.py:68
 msgid "Engagement"
 msgstr "Вовлечённость"
 
-#: apps/deliverables/admin.py:71 apps/deliverables/admin.py:119
+#: apps/deliverables/admin.py:72 apps/deliverables/admin.py:124
 msgid "Deleted"
 msgstr "Удалён"
 
-#: apps/deliverables/admin.py:75
+#: apps/deliverables/admin.py:76
 msgid "Approve selected deliverables"
 msgstr "Одобрить выбранные посты"
 
-#: apps/deliverables/admin.py:81
+#: apps/deliverables/admin.py:84
 #, python-format
 msgid "%(count)s deliverable(s) approved."
 msgstr "Одобрено постов: %(count)s."
 
-#: apps/deliverables/admin.py:84
+#: apps/deliverables/admin.py:87
 msgid "Send selected back for changes"
 msgstr "Отправить выбранные на доработку"
 
-#: apps/deliverables/admin.py:90
+#: apps/deliverables/admin.py:95
 #, python-format
 msgid "%(count)s deliverable(s) sent back."
 msgstr "Отправлено на доработку: %(count)s."
 
-#: apps/deliverables/admin.py:115 apps/deliverables/models.py:123
+#: apps/deliverables/admin.py:120 apps/deliverables/models.py:123
 msgid "Rating"
 msgstr "Оценка"
 
@@ -176,11 +176,11 @@ msgstr "Проверять посты может только бизнес эт�
 msgid "Only the author can change this review."
 msgstr "Изменить отзыв может только его автор."
 
-#: apps/deliverables/serializers.py:77 apps/deliverables/serializers.py:189
+#: apps/deliverables/serializers.py:77 apps/deliverables/serializers.py:197
 msgid "This contract was deleted."
 msgstr "Этот контракт удалён."
 
-#: apps/deliverables/serializers.py:79 apps/deliverables/serializers.py:191
+#: apps/deliverables/serializers.py:79 apps/deliverables/serializers.py:199
 msgid "This is not your contract."
 msgstr "Это не ваш контракт."
 
@@ -188,27 +188,32 @@ msgstr "Это не ваш контракт."
 msgid "Posts can be submitted only to a contract in progress."
 msgstr "Посты можно сдавать только по контракту в работе."
 
-#: apps/deliverables/serializers.py:94 apps/deliverables/serializers.py:120
+#: apps/deliverables/serializers.py:94 apps/deliverables/serializers.py:124
 msgid "This post is already submitted."
 msgstr "Этот пост уже отправлен."
 
-#: apps/deliverables/serializers.py:108
+#: apps/deliverables/serializers.py:109 apps/deliverables/serializers.py:138
+#: apps/deliverables/views.py:171
+msgid "Posts can be changed only while the contract is in progress."
+msgstr "Посты можно менять только пока контракт в работе."
+
+#: apps/deliverables/serializers.py:112
 msgid "An approved post cannot be changed."
 msgstr "Одобренный пост нельзя изменить."
 
-#: apps/deliverables/serializers.py:133
+#: apps/deliverables/serializers.py:141
 msgid "Only a submitted post can be checked."
 msgstr "Проверить можно только отправленный пост."
 
-#: apps/deliverables/serializers.py:194
+#: apps/deliverables/serializers.py:202
 msgid "A review can be left only after the contract is completed."
 msgstr "Отзыв можно оставить только после завершения контракта."
 
-#: apps/deliverables/serializers.py:207
+#: apps/deliverables/serializers.py:215
 msgid "You have already reviewed this contract."
 msgstr "Вы уже оставили отзыв по этому контракту."
 
-#: apps/deliverables/serializers.py:243
+#: apps/deliverables/serializers.py:251
 msgid "This post already has a snapshot for this day."
 msgstr "У этого поста уже есть снимок за этот день."
 
@@ -232,3 +237,7 @@ msgstr "Ваш пост для «%(title)s»: %(status)s"
 #, python-format
 msgid "Comment: %(comment)s"
 msgstr "Комментарий: %(comment)s"
+
+#: apps/deliverables/views.py:164
+msgid "An approved post cannot be deleted."
+msgstr "Одобренный пост нельзя удалить."

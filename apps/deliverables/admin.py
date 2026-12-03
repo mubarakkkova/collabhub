@@ -6,6 +6,7 @@ from django.http import HttpRequest
 from django.utils.html import format_html
 from django.utils.translation import gettext_lazy as _
 
+from apps.deliverables.cache import clear_post_analytics
 from apps.deliverables.models import Deliverable, DeliverableStatsSnapshot, Review
 
 
@@ -77,6 +78,8 @@ class DeliverableAdmin(SoftDeleteAdmin):
         self, request: HttpRequest, queryset: QuerySet[Deliverable]
     ) -> None:
         updated: int = queryset.update(status=Deliverable.Status.APPROVED)
+        for deliverable in queryset.select_related("contract__collaboration"):
+            clear_post_analytics(deliverable)
         self.message_user(
             request, _("%(count)s deliverable(s) approved.") % {"count": updated}
         )
@@ -86,6 +89,8 @@ class DeliverableAdmin(SoftDeleteAdmin):
         self, request: HttpRequest, queryset: QuerySet[Deliverable]
     ) -> None:
         updated: int = queryset.update(status=Deliverable.Status.NEEDS_CHANGES)
+        for deliverable in queryset.select_related("contract__collaboration"):
+            clear_post_analytics(deliverable)
         self.message_user(
             request, _("%(count)s deliverable(s) sent back.") % {"count": updated}
         )

@@ -6,12 +6,17 @@ from django.contrib.auth import get_user_model
 from django.db import transaction
 from django.db.models import F, Q, QuerySet, Window
 from django.db.models.functions import Lag
+from django.utils.translation import gettext_lazy as _
 from rest_framework.decorators import action
 from rest_framework.pagination import PageNumberPagination
 from rest_framework.permissions import BasePermission, IsAdminUser, IsAuthenticated
 from rest_framework.request import Request as DRFRequest
 from rest_framework.response import Response as DRFResponse
-from rest_framework.status import HTTP_201_CREATED, HTTP_204_NO_CONTENT
+from rest_framework.status import (
+    HTTP_201_CREATED,
+    HTTP_204_NO_CONTENT,
+    HTTP_400_BAD_REQUEST,
+)
 from rest_framework.viewsets import ViewSet
 
 from apps.abstracts.decorators import (
@@ -20,7 +25,7 @@ from apps.abstracts.decorators import (
 )
 from apps.abstracts.mixins import DRFResponseMixin
 from apps.abstracts.ratelimit import rate_limit
-from apps.contracts.models import Contract
+from apps.contracts.models import Contract, ContractStatus
 from apps.deliverables.cache import (
     clear_blogger_analytics,
     clear_post_analytics,
@@ -70,7 +75,9 @@ def contract_participant(user: Any, contract_path: str) -> Q:
 class DeliverableViewSet(DRFResponseMixin, ViewSet):
     """Posts of bloggers under contracts."""
 
-    queryset = Deliverable.objects.alive()
+    queryset = Deliverable.objects.alive().select_related(
+        "contract__collaboration__campaign"
+    )
 
     def get_permissions(self) -> list[BasePermission]:
         """Blogger changes posts, business checks them, participants read."""
@@ -82,9 +89,11 @@ class DeliverableViewSet(DRFResponseMixin, ViewSet):
 
     def list(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
         """GET /deliverables: posts of the contracts where I take part."""
-        deliverables: QuerySet[Deliverable] = self.queryset.filter(
-            contract_participant(request.user, "contract")
-        )
+        deliverables: QuerySet[Deliverable] = self.queryset.all()
+        if not request.user.is_staff:
+            deliverables = deliverables.filter(
+                contract_participant(request.user, "contract")
+            )
         status: str | None = request.query_params.get("status")
         if status:
             deliverables = deliverables.filter(status=status)
@@ -149,6 +158,21 @@ class DeliverableViewSet(DRFResponseMixin, ViewSet):
     def destroy(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
         """DELETE /deliverables/<pk>: soft delete of a post."""
         self.check_object_permissions(request, kwargs["object"])
+        deliverable: Deliverable = kwargs["object"]
+        if deliverable.status == Deliverable.Status.APPROVED:
+            return DRFResponse(
+                data={"detail": _("An approved post cannot be deleted.")},
+                status=HTTP_400_BAD_REQUEST,
+            )
+        if deliverable.contract.status != ContractStatus.IN_PROGRESS:
+            return DRFResponse(
+                data={
+                    "detail": _(
+                        "Posts can be changed only while the contract is in progress."
+                    )
+                },
+                status=HTTP_400_BAD_REQUEST,
+            )
         kwargs["object"].delete()
         clear_post_analytics(kwargs["object"])
         return DRFResponse(status=HTTP_204_NO_CONTENT)
@@ -227,7 +251,9 @@ class DeliverableViewSet(DRFResponseMixin, ViewSet):
 class ReviewViewSet(DRFResponseMixin, ViewSet):
     """Reviews after a completed contract."""
 
-    queryset = Review.objects.alive()
+    queryset = Review.objects.alive().select_related(
+        "contract__collaboration__campaign"
+    )
 
     def get_permissions(self) -> list[BasePermission]:
         """The author changes a review, both sides of the contract read it."""
@@ -238,9 +264,9 @@ class ReviewViewSet(DRFResponseMixin, ViewSet):
     def list(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
         """GET /reviews: reviews written by me or about me."""
         user: Any = request.user
-        reviews: QuerySet[Review] = self.queryset.filter(
-            Q(author=user) | Q(target=user)
-        )
+        reviews: QuerySet[Review] = self.queryset.all()
+        if not user.is_staff:
+            reviews = reviews.filter(Q(author=user) | Q(target=user))
         return self.get_drf_response(
             request=request,
             data=reviews,
@@ -299,7 +325,9 @@ class ReviewViewSet(DRFResponseMixin, ViewSet):
 class SnapshotViewSet(DRFResponseMixin, ViewSet):
     """Daily statistics of posts: participants read, only the admin changes."""
 
-    queryset = DeliverableStatsSnapshot.objects.alive()
+    queryset = DeliverableStatsSnapshot.objects.alive().select_related(
+        "deliverable__contract__collaboration__campaign"
+    )
 
     def get_permissions(self) -> list[BasePermission]:
         """Read: any logged-in user. Create, change, delete: only the admin."""
@@ -309,9 +337,11 @@ class SnapshotViewSet(DRFResponseMixin, ViewSet):
 
     def list(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
         """GET /snapshots?deliverable=<id>: snapshots of my posts."""
-        snapshots: QuerySet[DeliverableStatsSnapshot] = self.queryset.filter(
-            contract_participant(request.user, "deliverable__contract")
-        )
+        snapshots: QuerySet[DeliverableStatsSnapshot] = self.queryset.all()
+        if not request.user.is_staff:
+            snapshots = snapshots.filter(
+                contract_participant(request.user, "deliverable__contract")
+            )
         deliverable_id: str | None = request.query_params.get("deliverable")
         if deliverable_id and deliverable_id.isdigit():
             snapshots = snapshots.filter(deliverable_id=deliverable_id)

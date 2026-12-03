@@ -104,6 +104,10 @@ class DeliverableUpdateSerializer(DeliverableBaseSerializer):
     def validate(self, attrs: dict[str, Any]) -> dict[str, Any]:
         """An approved post cannot be changed; the link must stay unique."""
         deliverable: Deliverable = self.instance
+        if deliverable.contract.status != ContractStatus.IN_PROGRESS:
+            raise ValidationError(
+                _("Posts can be changed only while the contract is in progress.")
+            )
         if deliverable.status == Deliverable.Status.APPROVED:
             raise ValidationError(_("An approved post cannot be changed."))
 
@@ -128,7 +132,11 @@ class DeliverableApproveSerializer(Serializer):
     comment = CharField(required=False, allow_blank=True, default="")
 
     def validate(self, attrs: dict[str, Any]) -> dict[str, Any]:
-        """Only a submitted post can be checked."""
+        """Only a submitted post of a contract in progress can be checked."""
+        if self.instance.contract.status != ContractStatus.IN_PROGRESS:
+            raise ValidationError(
+                _("Posts can be changed only while the contract is in progress.")
+            )
         if self.instance.status != Deliverable.Status.SUBMITTED:
             raise ValidationError(_("Only a submitted post can be checked."))
         return attrs

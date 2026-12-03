@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 17:46+0500\n"
+"POT-Creation-Date: 2026-12-03 17:50+0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -18,53 +18,53 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n!=1);\n"
 
-#: apps/deliverables/admin.py:54
+#: apps/deliverables/admin.py:55
 msgid "Publication"
 msgstr "Жариялау"
 
-#: apps/deliverables/admin.py:55
+#: apps/deliverables/admin.py:56
 msgid "Statistics"
 msgstr "Статистика"
 
-#: apps/deliverables/admin.py:56
+#: apps/deliverables/admin.py:57
 msgid "Review by business"
 msgstr "Бизнестің тексеруі"
 
-#: apps/deliverables/admin.py:58
+#: apps/deliverables/admin.py:59
 msgid "Date and time information"
 msgstr "Күні мен уақыты"
 
-#: apps/deliverables/admin.py:63
+#: apps/deliverables/admin.py:64
 msgid "Post"
 msgstr "Пост"
 
-#: apps/deliverables/admin.py:67
+#: apps/deliverables/admin.py:68
 msgid "Engagement"
 msgstr "Белсенділік"
 
-#: apps/deliverables/admin.py:71 apps/deliverables/admin.py:119
+#: apps/deliverables/admin.py:72 apps/deliverables/admin.py:124
 msgid "Deleted"
 msgstr "Жойылған"
 
-#: apps/deliverables/admin.py:75
+#: apps/deliverables/admin.py:76
 msgid "Approve selected deliverables"
 msgstr "Таңдалған посттарды мақұлдау"
 
-#: apps/deliverables/admin.py:81
+#: apps/deliverables/admin.py:84
 #, python-format
 msgid "%(count)s deliverable(s) approved."
 msgstr "Мақұлданған посттар: %(count)s."
 
-#: apps/deliverables/admin.py:84
+#: apps/deliverables/admin.py:87
 msgid "Send selected back for changes"
 msgstr "Таңдалғандарды түзетуге жіберу"
 
-#: apps/deliverables/admin.py:90
+#: apps/deliverables/admin.py:95
 #, python-format
 msgid "%(count)s deliverable(s) sent back."
 msgstr "Түзетуге жіберілді: %(count)s."
 
-#: apps/deliverables/admin.py:115 apps/deliverables/models.py:123
+#: apps/deliverables/admin.py:120 apps/deliverables/models.py:123
 msgid "Rating"
 msgstr "Баға"
 
@@ -176,11 +176,11 @@ msgstr "Посттарды тек осы келісімшарттың бизне
 msgid "Only the author can change this review."
 msgstr "Бұл сын-пікірді тек оның авторы өзгерте алады."
 
-#: apps/deliverables/serializers.py:77 apps/deliverables/serializers.py:189
+#: apps/deliverables/serializers.py:77 apps/deliverables/serializers.py:197
 msgid "This contract was deleted."
 msgstr "Бұл келісімшарт жойылған."
 
-#: apps/deliverables/serializers.py:79 apps/deliverables/serializers.py:191
+#: apps/deliverables/serializers.py:79 apps/deliverables/serializers.py:199
 msgid "This is not your contract."
 msgstr "Бұл сіздің келісімшартыңыз емес."
 
@@ -188,27 +188,32 @@ msgstr "Бұл сіздің келісімшартыңыз емес."
 msgid "Posts can be submitted only to a contract in progress."
 msgstr "Посттарды тек орындалып жатқан келісімшартқа жіберуге болады."
 
-#: apps/deliverables/serializers.py:94 apps/deliverables/serializers.py:120
+#: apps/deliverables/serializers.py:94 apps/deliverables/serializers.py:124
 msgid "This post is already submitted."
 msgstr "Бұл пост бұрын жіберілген."
 
-#: apps/deliverables/serializers.py:108
+#: apps/deliverables/serializers.py:109 apps/deliverables/serializers.py:138
+#: apps/deliverables/views.py:171
+msgid "Posts can be changed only while the contract is in progress."
+msgstr "Посттарды келісімшарт орындалып жатқанда ғана өзгертуге болады."
+
+#: apps/deliverables/serializers.py:112
 msgid "An approved post cannot be changed."
 msgstr "Мақұлданған постты өзгертуге болмайды."
 
-#: apps/deliverables/serializers.py:133
+#: apps/deliverables/serializers.py:141
 msgid "Only a submitted post can be checked."
 msgstr "Тек жіберілген постты тексеруге болады."
 
-#: apps/deliverables/serializers.py:194
+#: apps/deliverables/serializers.py:202
 msgid "A review can be left only after the contract is completed."
 msgstr "Сын-пікірді тек келісімшарт аяқталғаннан кейін қалдыруға болады."
 
-#: apps/deliverables/serializers.py:207
+#: apps/deliverables/serializers.py:215
 msgid "You have already reviewed this contract."
 msgstr "Сіз бұл келісімшартқа сын-пікір қалдырып қойдыңыз."
 
-#: apps/deliverables/serializers.py:243
+#: apps/deliverables/serializers.py:251
 msgid "This post already has a snapshot for this day."
 msgstr "Бұл посттың осы күнге статистика үзіндісі бар."
 
@@ -232,3 +237,7 @@ msgstr "«%(title)s» үшін постыңыз: %(status)s"
 #, python-format
 msgid "Comment: %(comment)s"
 msgstr "Пікір: %(comment)s"
+
+#: apps/deliverables/views.py:164
+msgid "An approved post cannot be deleted."
+msgstr "Мақұлданған постты жоюға болмайды."
