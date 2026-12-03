@@ -2,7 +2,7 @@
 
 from django.core.cache import cache
 
-INCOMING_COUNT_KEY = "collaborations:incomming_count:{business_id}"
+INCOMING_COUNT_KEY = "collaborations:incoming_count:{business_id}"
 INCOMING_COUNT_TIMEOUT = 60 * 60 * 24 * 7  # 7 days
 HISTORY_KEY = "collaborations:history:{collaboration_id}"
 HISTORY_TIMEOUT = 60 * 10  # 10 minutes
