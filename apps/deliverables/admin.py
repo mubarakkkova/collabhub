@@ -4,15 +4,18 @@ from django.contrib.admin import ModelAdmin, action, display, register
 from django.db.models import QuerySet
 from django.http import HttpRequest
 from django.utils.html import format_html
+from django.utils.translation import gettext_lazy as _
 
-from apps.deliverables.models import Deliverable, Review
+from apps.deliverables.models import Deliverable, DeliverableStatsSnapshot, Review
 
 
 class SoftDeleteAdmin(ModelAdmin):
     """Keeps soft delete safe in the admin (Lecture 5, section 9)."""
 
     def has_delete_permission(
-        self, request: HttpRequest, obj: Deliverable | Review | None = None
+        self,
+        request: HttpRequest,
+        obj: Deliverable | Review | DeliverableStatsSnapshot | None = None,
     ) -> bool:
         # obj is None on the list page -> hides "Delete selected",
         # which would call queryset.delete() and remove rows for real
@@ -48,40 +51,44 @@ class DeliverableAdmin(SoftDeleteAdmin):
     save_on_top = True
     actions = ("mark_approved", "mark_needs_changes")
     fieldsets = (
-        ("Publication", {"fields": ("contract", "post_url", "published_at")}),
-        ("Statistics", {"fields": (("views", "likes", "comments"),)}),
-        ("Review by business", {"fields": ("status", "business_comment")}),
+        (_("Publication"), {"fields": ("contract", "post_url", "published_at")}),
+        (_("Statistics"), {"fields": (("views", "likes", "comments"),)}),
+        (_("Review by business"), {"fields": ("status", "business_comment")}),
         (
-            "Date and time information",
+            _("Date and time information"),
             {"fields": ("created_at", "updated_at", "deleted_at")},
         ),
     )
 
-    @display(description="Post")
+    @display(description=_("Post"))
     def post_link(self, obj: Deliverable) -> str:
         return format_html('<a href="{}" target="_blank">open</a>', obj.post_url)
 
-    @display(description="Engagement")
+    @display(description=_("Engagement"))
     def engagement(self, obj: Deliverable) -> int:
         return obj.engagement
 
-    @display(description="Deleted", boolean=True)
+    @display(description=_("Deleted"), boolean=True)
     def is_deleted(self, obj: Deliverable) -> bool:
         return obj.deleted_at is not None
 
-    @action(description="Approve selected deliverables")
+    @action(description=_("Approve selected deliverables"))
     def mark_approved(
         self, request: HttpRequest, queryset: QuerySet[Deliverable]
     ) -> None:
         updated: int = queryset.update(status=Deliverable.Status.APPROVED)
-        self.message_user(request, f"{updated} deliverable(s) approved.")
+        self.message_user(
+            request, _("%(count)s deliverable(s) approved.") % {"count": updated}
+        )
 
-    @action(description="Send selected back for changes")
+    @action(description=_("Send selected back for changes"))
     def mark_needs_changes(
         self, request: HttpRequest, queryset: QuerySet[Deliverable]
     ) -> None:
         updated: int = queryset.update(status=Deliverable.Status.NEEDS_CHANGES)
-        self.message_user(request, f"{updated} deliverable(s) sent back.")
+        self.message_user(
+            request, _("%(count)s deliverable(s) sent back.") % {"count": updated}
+        )
 
 
 @register(Review)
@@ -105,10 +112,24 @@ class ReviewAdmin(SoftDeleteAdmin):
     readonly_fields = ("created_at", "updated_at", "deleted_at")
     list_per_page = 50
 
-    @display(description="Rating", ordering="rating")
+    @display(description=_("Rating"), ordering="rating")
     def stars(self, obj: Review) -> str:
         return "★" * obj.rating + "☆" * (Review.RATING_MAX - obj.rating)
 
-    @display(description="Deleted", boolean=True)
+    @display(description=_("Deleted"), boolean=True)
     def is_deleted(self, obj: Review) -> bool:
         return obj.deleted_at is not None
+
+
+@register(DeliverableStatsSnapshot)
+class DeliverableStatsSnapshotAdmin(SoftDeleteAdmin):
+    """Daily statistics of posts, filled in by the nightly task."""
+
+    list_display = ("id", "deliverable", "date", "views", "likes", "comments")
+    list_display_links = ("id", "deliverable")
+    list_filter = ("date",)
+    list_select_related = ("deliverable",)
+    raw_id_fields = ("deliverable",)
+    date_hierarchy = "date"
+    readonly_fields = ("created_at", "updated_at", "deleted_at")
+    list_per_page = 50
