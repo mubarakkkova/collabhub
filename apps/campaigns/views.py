@@ -31,6 +31,7 @@ from apps.campaigns.permissions import (
     CampaignIsEditable,
     CanViewCampaign,
     IsCampaignOwner,
+    IsVerifiedBusiness,
 )
 from apps.campaigns.serializers import (
     CampaignAnalyticsSerializer,
@@ -51,7 +52,6 @@ from apps.collaborations.models import CollaborationStatus
 from apps.contracts.models import Contract
 from apps.deliverables.models import Deliverable, Review
 from apps.users.models import BloggerProfile, SocialAccount
-from apps.users.permissions import IsBusiness
 
 DEFAULT_ORDERING = "-created_at"
 ALLOWED_ORDERING = (
@@ -77,15 +77,15 @@ class CampaignViewSet(DRFResponseMixin, ViewSet):
     permissions_by_action: dict[str, tuple[type[BasePermission], ...]] = {
         "list": (AllowAny,),
         "retrieve": (AllowAny, CanViewCampaign),
-        "create": (IsBusiness,),
-        "partial_update": (IsBusiness, IsCampaignOwner, CampaignIsEditable),
-        "destroy": (IsBusiness, IsCampaignOwner, CampaignIsEditable),
-        "my": (IsBusiness,),
-        "activate": (IsBusiness, IsCampaignOwner, CampaignIsEditable),
-        "close": (IsBusiness, IsCampaignOwner),
-        "stats": (IsBusiness, IsCampaignOwner),
-        "recommended_bloggers": (IsBusiness, IsCampaignOwner),
-        "analytics": (IsBusiness, IsCampaignOwner),
+        "create": (IsVerifiedBusiness,),
+        "partial_update": (IsVerifiedBusiness, IsCampaignOwner, CampaignIsEditable),
+        "destroy": (IsVerifiedBusiness, IsCampaignOwner, CampaignIsEditable),
+        "my": (IsVerifiedBusiness,),
+        "activate": (IsVerifiedBusiness, IsCampaignOwner, CampaignIsEditable),
+        "close": (IsVerifiedBusiness, IsCampaignOwner),
+        "stats": (IsVerifiedBusiness, IsCampaignOwner),
+        "recommended_bloggers": (IsVerifiedBusiness, IsCampaignOwner),
+        "analytics": (IsVerifiedBusiness, IsCampaignOwner),
     }
 
     def get_permissions(self) -> list[BasePermission]:

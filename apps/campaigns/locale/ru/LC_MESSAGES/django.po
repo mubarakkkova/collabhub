@@ -181,3 +181,6 @@ msgid ""
 msgstr ""
 "{company} ищет блогеров в нише {niche} на площадке {platform}.\n"
 "Бюджет: {budget} тенге. Кампания идёт до {end_date}."
+
+msgid "Only a business account can work with campaigns."
+msgstr "Работать с кампаниями может только бизнес-аккаунт."

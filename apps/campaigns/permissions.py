@@ -62,3 +62,15 @@ class CanViewCampaign(BasePermission):
         if obj.status == CampaignStatus.ACTIVE:
             return True
         return obj.business_id == request.user.id
+
+
+class IsVerifiedBusiness(BasePermission):
+    """Only a business account may create and run campaigns."""
+
+    message = _("Only a business account can work with campaigns.")
+
+    def has_permission(self, request: DRFRequest, view: Any) -> bool:
+        """Check the role before the request reaches any campaign."""
+        user: Any = request.user
+
+        return bool(user and user.is_authenticated and user.role == UserRole.BUSINESS)
