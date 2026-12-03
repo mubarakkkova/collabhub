@@ -1,0 +1,234 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-03 16:49+0500\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: kk\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n!=1);\n"
+
+#: apps/deliverables/admin.py:54
+msgid "Publication"
+msgstr "Жариялау"
+
+#: apps/deliverables/admin.py:55
+msgid "Statistics"
+msgstr "Статистика"
+
+#: apps/deliverables/admin.py:56
+msgid "Review by business"
+msgstr "Бизнестің тексеруі"
+
+#: apps/deliverables/admin.py:58
+msgid "Date and time information"
+msgstr "Күні мен уақыты"
+
+#: apps/deliverables/admin.py:63
+msgid "Post"
+msgstr "Пост"
+
+#: apps/deliverables/admin.py:67
+msgid "Engagement"
+msgstr "Белсенділік"
+
+#: apps/deliverables/admin.py:71 apps/deliverables/admin.py:119
+msgid "Deleted"
+msgstr "Жойылған"
+
+#: apps/deliverables/admin.py:75
+msgid "Approve selected deliverables"
+msgstr "Таңдалған посттарды мақұлдау"
+
+#: apps/deliverables/admin.py:81
+#, python-format
+msgid "%(count)s deliverable(s) approved."
+msgstr "Мақұлданған посттар: %(count)s."
+
+#: apps/deliverables/admin.py:84
+msgid "Send selected back for changes"
+msgstr "Таңдалғандарды түзетуге жіберу"
+
+#: apps/deliverables/admin.py:90
+#, python-format
+msgid "%(count)s deliverable(s) sent back."
+msgstr "Түзетуге жіберілді: %(count)s."
+
+#: apps/deliverables/admin.py:115 apps/deliverables/models.py:123
+msgid "Rating"
+msgstr "Баға"
+
+#: apps/deliverables/models.py:31
+msgid "Submitted"
+msgstr "Жіберілді"
+
+#: apps/deliverables/models.py:32
+msgid "Approved"
+msgstr "Мақұлданды"
+
+#: apps/deliverables/models.py:33
+msgid "Needs changes"
+msgstr "Түзету керек"
+
+#: apps/deliverables/models.py:41 apps/deliverables/models.py:107
+msgid "Contract"
+msgstr "Келісімшарт"
+
+#: apps/deliverables/models.py:44
+msgid "Post link"
+msgstr "Пост сілтемесі"
+
+#: apps/deliverables/models.py:47
+msgid "Published at"
+msgstr "Жарияланған уақыты"
+
+#: apps/deliverables/models.py:51 apps/deliverables/models.py:175
+msgid "Views"
+msgstr "Қаралымдар"
+
+#: apps/deliverables/models.py:55 apps/deliverables/models.py:179
+msgid "Likes"
+msgstr "Лайктар"
+
+#: apps/deliverables/models.py:59 apps/deliverables/models.py:183
+msgid "Comments"
+msgstr "Пікірлер"
+
+#: apps/deliverables/models.py:66
+msgid "Status"
+msgstr "Мәртебе"
+
+#: apps/deliverables/models.py:71
+msgid "Business comment"
+msgstr "Бизнестің пікірі"
+
+#: apps/deliverables/models.py:72
+msgid "What the business wants to change"
+msgstr "Бизнес нені өзгерткісі келеді"
+
+#: apps/deliverables/models.py:76 apps/deliverables/models.py:168
+msgid "Deliverable"
+msgstr "Пост"
+
+#: apps/deliverables/models.py:77
+msgid "Deliverables"
+msgstr "Посттар"
+
+#: apps/deliverables/models.py:113
+msgid "Author"
+msgstr "Автор"
+
+#: apps/deliverables/models.py:119
+msgid "About whom"
+msgstr "Кім туралы"
+
+#: apps/deliverables/models.py:128
+msgid "Comment"
+msgstr "Пікір"
+
+#: apps/deliverables/models.py:132
+msgid "Review"
+msgstr "Сын-пікір"
+
+#: apps/deliverables/models.py:133
+msgid "Reviews"
+msgstr "Сын-пікірлер"
+
+#: apps/deliverables/models.py:158
+msgid "You cannot review yourself"
+msgstr "Өзіңізге сын-пікір қалдыра алмайсыз"
+
+#: apps/deliverables/models.py:171
+msgid "Date"
+msgstr "Күні"
+
+#: apps/deliverables/models.py:187
+msgid "Stats snapshot"
+msgstr "Статистика үзіндісі"
+
+#: apps/deliverables/models.py:188
+msgid "Stats snapshots"
+msgstr "Статистика үзінділері"
+
+#: apps/deliverables/permissions.py:25
+msgid "You do not take part in this contract."
+msgstr "Сіз бұл келісімшарттың қатысушысы емессіз."
+
+#: apps/deliverables/permissions.py:41
+msgid "Only the blogger of this contract can do this."
+msgstr "Мұны тек осы келісімшарттың блогері жасай алады."
+
+#: apps/deliverables/permissions.py:56
+msgid "Only the business of this contract can check posts."
+msgstr "Посттарды тек осы келісімшарттың бизнесі тексере алады."
+
+#: apps/deliverables/permissions.py:71
+msgid "Only the author can change this review."
+msgstr "Бұл сын-пікірді тек оның авторы өзгерте алады."
+
+#: apps/deliverables/serializers.py:77 apps/deliverables/serializers.py:189
+msgid "This contract was deleted."
+msgstr "Бұл келісімшарт жойылған."
+
+#: apps/deliverables/serializers.py:79 apps/deliverables/serializers.py:191
+msgid "This is not your contract."
+msgstr "Бұл сіздің келісімшартыңыз емес."
+
+#: apps/deliverables/serializers.py:82
+msgid "Posts can be submitted only to a contract in progress."
+msgstr "Посттарды тек орындалып жатқан келісімшартқа жіберуге болады."
+
+#: apps/deliverables/serializers.py:94 apps/deliverables/serializers.py:120
+msgid "This post is already submitted."
+msgstr "Бұл пост бұрын жіберілген."
+
+#: apps/deliverables/serializers.py:108
+msgid "An approved post cannot be changed."
+msgstr "Мақұлданған постты өзгертуге болмайды."
+
+#: apps/deliverables/serializers.py:133
+msgid "Only a submitted post can be checked."
+msgstr "Тек жіберілген постты тексеруге болады."
+
+#: apps/deliverables/serializers.py:194
+msgid "A review can be left only after the contract is completed."
+msgstr "Сын-пікірді тек келісімшарт аяқталғаннан кейін қалдыруға болады."
+
+#: apps/deliverables/serializers.py:207
+msgid "You have already reviewed this contract."
+msgstr "Сіз бұл келісімшартқа сын-пікір қалдырып қойдыңыз."
+
+#: apps/deliverables/serializers.py:243
+msgid "This post already has a snapshot for this day."
+msgstr "Бұл посттың осы күнге статистика үзіндісі бар."
+
+#: apps/deliverables/tasks.py:42
+#, python-format
+msgid "New post for \"%(title)s\""
+msgstr "«%(title)s» үшін жаңа пост"
+
+#: apps/deliverables/tasks.py:46
+#, python-format
+msgid "%(blogger)s submitted a post: %(url)s. Approve it or request changes."
+msgstr ""
+"%(blogger)s пост жіберді: %(url)s. Оны мақұлдаңыз немесе түзету сұраңыз."
+
+#: apps/deliverables/tasks.py:68
+#, python-format
+msgid "Your post for \"%(title)s\": %(status)s"
+msgstr "«%(title)s» үшін постыңыз: %(status)s"
+
+#: apps/deliverables/tasks.py:72
+#, python-format
+msgid "Comment: %(comment)s"
+msgstr "Пікір: %(comment)s"

@@ -19,6 +19,7 @@ from django.db.models import (
     UniqueConstraint,
     URLField,
 )
+from django.utils.translation import gettext_lazy as _
 
 from apps.abstracts.models import AbstractBaseModel
 
@@ -27,9 +28,9 @@ class Deliverable(AbstractBaseModel):
     """A post / story / video that the blogger published under a contract."""
 
     class Status(TextChoices):
-        SUBMITTED = "submitted", "Submitted"
-        APPROVED = "approved", "Approved"
-        NEEDS_CHANGES = "needs_changes", "Needs changes"
+        SUBMITTED = "submitted", _("Submitted")
+        APPROVED = "approved", _("Approved")
+        NEEDS_CHANGES = "needs_changes", _("Needs changes")
 
     STATUS_MAX_LEN = 20
 
@@ -37,43 +38,43 @@ class Deliverable(AbstractBaseModel):
         to="contracts.Contract",
         on_delete=PROTECT,
         related_name="deliverables",
-        verbose_name="Contract",
+        verbose_name=_("Contract"),
     )
     post_url = URLField(
-        verbose_name="Post link",
+        verbose_name=_("Post link"),
     )
     published_at = DateTimeField(
-        verbose_name="Published at",
+        verbose_name=_("Published at"),
     )
     views = PositiveIntegerField(
         default=0,
-        verbose_name="Views",
+        verbose_name=_("Views"),
     )
     likes = PositiveIntegerField(
         default=0,
-        verbose_name="Likes",
+        verbose_name=_("Likes"),
     )
     comments = PositiveIntegerField(
         default=0,
-        verbose_name="Comments",
+        verbose_name=_("Comments"),
     )
     status = CharField(
         max_length=STATUS_MAX_LEN,
         choices=Status,
         default=Status.SUBMITTED,
         db_index=True,
-        verbose_name="Status",
+        verbose_name=_("Status"),
     )
     business_comment = TextField(
         blank=True,
         default="",
-        verbose_name="Business comment",
-        help_text="What the business wants to change",
+        verbose_name=_("Business comment"),
+        help_text=_("What the business wants to change"),
     )
 
     class Meta:
-        verbose_name = "Deliverable"
-        verbose_name_plural = "Deliverables"
+        verbose_name = _("Deliverable")
+        verbose_name_plural = _("Deliverables")
         ordering = ("-published_at",)
         constraints = [
             # the same post cannot be submitted twice for one contract
@@ -103,33 +104,33 @@ class Review(AbstractBaseModel):
         to="contracts.Contract",
         on_delete=PROTECT,
         related_name="reviews",
-        verbose_name="Contract",
+        verbose_name=_("Contract"),
     )
     author = ForeignKey(
         to=settings.AUTH_USER_MODEL,
         on_delete=PROTECT,
         related_name="reviews_written",
-        verbose_name="Author",
+        verbose_name=_("Author"),
     )
     target = ForeignKey(
         to=settings.AUTH_USER_MODEL,
         on_delete=PROTECT,
         related_name="reviews_received",
-        verbose_name="About whom",
+        verbose_name=_("About whom"),
     )
     rating = PositiveSmallIntegerField(
         validators=[MinValueValidator(RATING_MIN), MaxValueValidator(RATING_MAX)],
-        verbose_name="Rating",
+        verbose_name=_("Rating"),
     )
     comment = TextField(
         blank=True,
         default="",
-        verbose_name="Comment",
+        verbose_name=_("Comment"),
     )
 
     class Meta:
-        verbose_name = "Review"
-        verbose_name_plural = "Reviews"
+        verbose_name = _("Review")
+        verbose_name_plural = _("Reviews")
         ordering = ("-created_at",)
         constraints = [
             # one review from each side per contract
@@ -154,7 +155,7 @@ class Review(AbstractBaseModel):
     def clean(self) -> None:
         """Nobody can review themselves"""
         if self.author_id and self.author_id == self.target_id:
-            raise ValidationError({"target": "You cannot review yourself"})
+            raise ValidationError({"target": _("You cannot review yourself")})
 
 
 class DeliverableStatsSnapshot(AbstractBaseModel):
@@ -164,27 +165,27 @@ class DeliverableStatsSnapshot(AbstractBaseModel):
         to=Deliverable,
         on_delete=PROTECT,
         related_name="snapshots",
-        verbose_name="Deliverable",
+        verbose_name=_("Deliverable"),
     )
     date = DateField(
-        verbose_name="Date",
+        verbose_name=_("Date"),
     )
     views = PositiveIntegerField(
         default=0,
-        verbose_name="Views",
+        verbose_name=_("Views"),
     )
     likes = PositiveIntegerField(
         default=0,
-        verbose_name="Likes",
+        verbose_name=_("Likes"),
     )
     comments = PositiveIntegerField(
         default=0,
-        verbose_name="Comments",
+        verbose_name=_("Comments"),
     )
 
     class Meta:
-        verbose_name = "Stats snapshot"
-        verbose_name_plural = "Stats snapshots"
+        verbose_name = _("Stats snapshot")
+        verbose_name_plural = _("Stats snapshots")
         ordering = ("deliverable", "date")
         constraints = [
             # one snapshot per post per day

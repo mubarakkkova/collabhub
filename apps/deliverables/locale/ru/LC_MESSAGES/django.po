@@ -1,0 +1,234 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-03 16:49+0500\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: ru\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=4; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : n%10==0 || (n%10>=5 && n%10<=9) || (n%100>=11 && n%100<=14)? 2 : 3);\n"
+
+#: apps/deliverables/admin.py:54
+msgid "Publication"
+msgstr "Публикация"
+
+#: apps/deliverables/admin.py:55
+msgid "Statistics"
+msgstr "Статистика"
+
+#: apps/deliverables/admin.py:56
+msgid "Review by business"
+msgstr "Проверка бизнесом"
+
+#: apps/deliverables/admin.py:58
+msgid "Date and time information"
+msgstr "Дата и время"
+
+#: apps/deliverables/admin.py:63
+msgid "Post"
+msgstr "Пост"
+
+#: apps/deliverables/admin.py:67
+msgid "Engagement"
+msgstr "Вовлечённость"
+
+#: apps/deliverables/admin.py:71 apps/deliverables/admin.py:119
+msgid "Deleted"
+msgstr "Удалён"
+
+#: apps/deliverables/admin.py:75
+msgid "Approve selected deliverables"
+msgstr "Одобрить выбранные посты"
+
+#: apps/deliverables/admin.py:81
+#, python-format
+msgid "%(count)s deliverable(s) approved."
+msgstr "Одобрено постов: %(count)s."
+
+#: apps/deliverables/admin.py:84
+msgid "Send selected back for changes"
+msgstr "Отправить выбранные на доработку"
+
+#: apps/deliverables/admin.py:90
+#, python-format
+msgid "%(count)s deliverable(s) sent back."
+msgstr "Отправлено на доработку: %(count)s."
+
+#: apps/deliverables/admin.py:115 apps/deliverables/models.py:123
+msgid "Rating"
+msgstr "Оценка"
+
+#: apps/deliverables/models.py:31
+msgid "Submitted"
+msgstr "Отправлен"
+
+#: apps/deliverables/models.py:32
+msgid "Approved"
+msgstr "Одобрен"
+
+#: apps/deliverables/models.py:33
+msgid "Needs changes"
+msgstr "Нужны правки"
+
+#: apps/deliverables/models.py:41 apps/deliverables/models.py:107
+msgid "Contract"
+msgstr "Контракт"
+
+#: apps/deliverables/models.py:44
+msgid "Post link"
+msgstr "Ссылка на пост"
+
+#: apps/deliverables/models.py:47
+msgid "Published at"
+msgstr "Дата публикации"
+
+#: apps/deliverables/models.py:51 apps/deliverables/models.py:175
+msgid "Views"
+msgstr "Просмотры"
+
+#: apps/deliverables/models.py:55 apps/deliverables/models.py:179
+msgid "Likes"
+msgstr "Лайки"
+
+#: apps/deliverables/models.py:59 apps/deliverables/models.py:183
+msgid "Comments"
+msgstr "Комментарии"
+
+#: apps/deliverables/models.py:66
+msgid "Status"
+msgstr "Статус"
+
+#: apps/deliverables/models.py:71
+msgid "Business comment"
+msgstr "Комментарий бизнеса"
+
+#: apps/deliverables/models.py:72
+msgid "What the business wants to change"
+msgstr "Что бизнес хочет изменить"
+
+#: apps/deliverables/models.py:76 apps/deliverables/models.py:168
+msgid "Deliverable"
+msgstr "Пост"
+
+#: apps/deliverables/models.py:77
+msgid "Deliverables"
+msgstr "Посты"
+
+#: apps/deliverables/models.py:113
+msgid "Author"
+msgstr "Автор"
+
+#: apps/deliverables/models.py:119
+msgid "About whom"
+msgstr "О ком"
+
+#: apps/deliverables/models.py:128
+msgid "Comment"
+msgstr "Комментарий"
+
+#: apps/deliverables/models.py:132
+msgid "Review"
+msgstr "Отзыв"
+
+#: apps/deliverables/models.py:133
+msgid "Reviews"
+msgstr "Отзывы"
+
+#: apps/deliverables/models.py:158
+msgid "You cannot review yourself"
+msgstr "Нельзя оставить отзыв о себе"
+
+#: apps/deliverables/models.py:171
+msgid "Date"
+msgstr "Дата"
+
+#: apps/deliverables/models.py:187
+msgid "Stats snapshot"
+msgstr "Снимок статистики"
+
+#: apps/deliverables/models.py:188
+msgid "Stats snapshots"
+msgstr "Снимки статистики"
+
+#: apps/deliverables/permissions.py:25
+msgid "You do not take part in this contract."
+msgstr "Вы не участник этого контракта."
+
+#: apps/deliverables/permissions.py:41
+msgid "Only the blogger of this contract can do this."
+msgstr "Это может сделать только блогер этого контракта."
+
+#: apps/deliverables/permissions.py:56
+msgid "Only the business of this contract can check posts."
+msgstr "Проверять посты может только бизнес этого контракта."
+
+#: apps/deliverables/permissions.py:71
+msgid "Only the author can change this review."
+msgstr "Изменить отзыв может только его автор."
+
+#: apps/deliverables/serializers.py:77 apps/deliverables/serializers.py:189
+msgid "This contract was deleted."
+msgstr "Этот контракт удалён."
+
+#: apps/deliverables/serializers.py:79 apps/deliverables/serializers.py:191
+msgid "This is not your contract."
+msgstr "Это не ваш контракт."
+
+#: apps/deliverables/serializers.py:82
+msgid "Posts can be submitted only to a contract in progress."
+msgstr "Посты можно сдавать только по контракту в работе."
+
+#: apps/deliverables/serializers.py:94 apps/deliverables/serializers.py:120
+msgid "This post is already submitted."
+msgstr "Этот пост уже отправлен."
+
+#: apps/deliverables/serializers.py:108
+msgid "An approved post cannot be changed."
+msgstr "Одобренный пост нельзя изменить."
+
+#: apps/deliverables/serializers.py:133
+msgid "Only a submitted post can be checked."
+msgstr "Проверить можно только отправленный пост."
+
+#: apps/deliverables/serializers.py:194
+msgid "A review can be left only after the contract is completed."
+msgstr "Отзыв можно оставить только после завершения контракта."
+
+#: apps/deliverables/serializers.py:207
+msgid "You have already reviewed this contract."
+msgstr "Вы уже оставили отзыв по этому контракту."
+
+#: apps/deliverables/serializers.py:243
+msgid "This post already has a snapshot for this day."
+msgstr "У этого поста уже есть снимок за этот день."
+
+#: apps/deliverables/tasks.py:42
+#, python-format
+msgid "New post for \"%(title)s\""
+msgstr "Новый пост для «%(title)s»"
+
+#: apps/deliverables/tasks.py:46
+#, python-format
+msgid "%(blogger)s submitted a post: %(url)s. Approve it or request changes."
+msgstr ""
+"%(blogger)s отправил(а) пост: %(url)s. Одобрите его или попросите правки."
+
+#: apps/deliverables/tasks.py:68
+#, python-format
+msgid "Your post for \"%(title)s\": %(status)s"
+msgstr "Ваш пост для «%(title)s»: %(status)s"
+
+#: apps/deliverables/tasks.py:72
+#, python-format
+msgid "Comment: %(comment)s"
+msgstr "Комментарий: %(comment)s"
