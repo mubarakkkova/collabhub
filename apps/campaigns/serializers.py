@@ -1,10 +1,10 @@
 """Seriaizers of the campaigns app."""
+
 from typing import Any
 
 from django.utils.translation import gettext_lazy as _
 from rest_framework.serializers import (
     CharField,
-    DecimalField,
     IntegerField,
     ModelSerializer,
     Serializer,
@@ -14,7 +14,8 @@ from rest_framework.serializers import (
 from apps.campaigns.models import Campaign
 from apps.users.models import Niche
 
-END_BEFORE_START = _('The end date cannot be before than the start date.')
+END_BEFORE_START = _("The end date cannot be before than the start date.")
+
 
 class NicheShortSerializer(ModelSerializer):
     """Short form of a niche."""
@@ -23,7 +24,7 @@ class NicheShortSerializer(ModelSerializer):
         """Meta class for NicheShortSerializer."""
 
         model = Niche
-        fields = ('id', 'name', 'slug')
+        fields = ("id", "name", "slug")
 
 
 class BusinessShortSerializer(Serializer):
@@ -44,16 +45,16 @@ class CampaignListSerializer(ModelSerializer):
 
         model = Campaign
         fields = (
-            'id',
-            'title',
-            'business',
-            'niche',
-            'platform',
-            'budget',
-            'start_date',
-            'end_date',
-            'status',
-            'created_at',
+            "id",
+            "title",
+            "business",
+            "niche",
+            "platform",
+            "budget",
+            "start_date",
+            "end_date",
+            "status",
+            "created_at",
         )
 
 
@@ -67,9 +68,9 @@ class CampaignDetailSerializer(CampaignListSerializer):
 
         fields = (
             *CampaignListSerializer.Meta.fields,
-            'description',
-            'days_left',
-            'updated_at',
+            "description",
+            "days_left",
+            "updated_at",
         )
 
 
@@ -81,23 +82,23 @@ class CampaignWriteSerializer(ModelSerializer):
 
         model = Campaign
         fields = (
-            'title',
-            'description',
-            'niche',
-            'platform',
-            'budget',
-            'start_date',
-            'end_date',
+            "title",
+            "description",
+            "niche",
+            "platform",
+            "budget",
+            "start_date",
+            "end_date",
         )
 
     def validate(self, attrs: dict[str, Any]) -> dict[str, Any]:
         """Catch the wrong order of the dates."""
-        start_date = attrs.get('start_date') or getattr(
-            self.instance, 'start_date', None
+        start_date = attrs.get("start_date") or getattr(
+            self.instance, "start_date", None
         )
-        end_date = attrs.get('end_date') or getattr(self.instance, 'end_date', None)
+        end_date = attrs.get("end_date") or getattr(self.instance, "end_date", None)
 
         if start_date and end_date and end_date < start_date:
-            raise ValidationError({'end_date': [END_BEFORE_START]})
+            raise ValidationError({"end_date": [END_BEFORE_START]})
 
         return attrs
