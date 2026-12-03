@@ -1,7 +1,7 @@
 """Contracts between a business and a blogger and the items of a contract."""
 
 from decimal import Decimal
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from django.conf import settings
 from django.db.models import (
@@ -16,6 +16,7 @@ from django.db.models import (
     F,
     ForeignKey,
     Index,
+    Manager,
     PositiveIntegerField,
     Q,
     QuerySet,
@@ -105,6 +106,12 @@ class Contract(AbstractBaseModel):
         blank=True,
         verbose_name=_("cancelled at"),
     )
+
+    if TYPE_CHECKING:
+        # Added by Django at runtime; declared here only for the type checker.
+        items: "Manager[ContractItem]"
+
+        def get_status_display(self) -> str: ...
 
     class Meta:
         verbose_name = _("contract")
@@ -205,6 +212,10 @@ class ContractItem(AbstractBaseModel):
         verbose_name=_("price"),
         help_text=_("Price per piece in KZT."),
     )
+
+    if TYPE_CHECKING:
+        # Added by Django at runtime; declared here only for the type checker.
+        def get_content_type_display(self) -> str: ...
 
     class Meta:
         verbose_name = _("contract item")
