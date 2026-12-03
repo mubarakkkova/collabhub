@@ -115,11 +115,9 @@ class CampaignWriteSerializer(ModelSerializer):
 class CampaignStatsSerializer(Serializer):
     """Application counts by status and average offered price."""
 
-    pending = IntegerField()
+    sent = IntegerField()
     accepted = IntegerField()
     rejected = IntegerField()
-    completed = IntegerField()
-    cancelled = IntegerField()
     total = IntegerField()
     average_offer = DecimalField(max_digits=12, decimal_places=2)
 
@@ -156,11 +154,11 @@ class TopPostSerializer(ModelSerializer):
         model = Deliverable
         fields = (
             "id",
-            "url",
+            "post_url",
             "views",
             "likes",
             "comments",
-            "submitted_at",
+            "published_at",
         )
 
 
