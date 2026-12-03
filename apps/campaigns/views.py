@@ -1,9 +1,11 @@
 """API of the campaigns app."""
 
+from decimal import Decimal
 from typing import Any
 
 from django.core.exceptions import ValidationError as DjangoValidationError
-from django.db.models import Q, QuerySet
+from django.db.models import Avg, Count, OuterRef, Q, QuerySet, Subquery, Sum
+from django.db.models.functions import Coalesce
 from rest_framework.decorators import action
 from rest_framework.pagination import PageNumberPagination
 from rest_framework.permissions import AllowAny, BasePermission
@@ -28,10 +30,17 @@ from apps.campaigns.permissions import (
     IsCampaignOwner,
 )
 from apps.campaigns.serializers import (
+    CampaignAnalyticsSerializer,
     CampaignDetailSerializer,
     CampaignListSerializer,
+    CampaignStatsSerializer,
     CampaignWriteSerializer,
+    RecommendedBloggerSerializer,
 )
+from apps.collaborations.models import CollaborationStatus
+from apps.contracts.models import Contract
+from apps.deliverables.models import Deliverable, Review
+from apps.users.models import BloggerProfile, SocialAccount
 from apps.users.permissions import IsBusiness
 
 DEFAULT_ORDERING = "-created_at"
@@ -44,6 +53,10 @@ ALLOWED_ORDERING = (
     "-end_date",
 )
 MAX_PAGE_SIZE = 100
+TOP_POSTS_LIMIT = 3
+RECOMMENDED_LIMIT = 20
+CPM_BASE = 1000
+PERCENT = 100
 EMPTY = ""
 
 
@@ -60,6 +73,9 @@ class CampaignViewSet(DRFResponseMixin, ViewSet):
         "my": (IsBusiness,),
         "activate": (IsBusiness, IsCampaignOwner, CampaignIsEditable),
         "close": (IsBusiness, IsCampaignOwner),
+        "stats": (IsBusiness, IsCampaignOwner),
+        "recommended_bloggers": (IsBusiness, IsCampaignOwner),
+        "analytics": (IsBusiness, IsCampaignOwner),
     }
 
     def get_permissions(self) -> list[BasePermission]:
@@ -242,4 +258,140 @@ class CampaignViewSet(DRFResponseMixin, ViewSet):
             request=request,
             data=campaign,
             serializer_class=CampaignDetailSerializer,
+        )
+
+    @action(methods=("GET",), detail=True, url_path="stats", url_name="stats")
+    @find_queryset_object_by_query_pk(
+        queryset=Campaign.objects.alive(),
+        entity_name="Campaign",
+    )
+    def stats(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
+        """How many bloggers applied and what they ask on average."""
+        campaign: Campaign = kwargs["object"]
+        self.check_object_permissions(request, campaign)
+
+        applications: QuerySet = campaign.collaborations.filter(
+            deleted_at__isnull=True
+        )
+        rows = applications.values("status").annotate(count=Count("id"))
+        counts: dict[str, int] = {row["status"]: row["count"] for row in rows}
+        summary = applications.aggregate(average_offer=Avg("offered_price"))
+        data: dict[str, Any] = {
+            status_value: counts.get(status_value, 0)
+            for status_value in CollaborationStatus.values
+        }
+        data["total"] = sum(counts.values())
+        data["average_offer"] = summary["average_offer"] or Decimal("0.00")
+
+        return self.get_drf_response(
+            request=request,
+            data=data,
+            serializer_class=CampaignStatsSerializer,
+        )
+
+    @action(
+        methods=("GET",),
+        detail=True,
+        url_path="recommended-bloggers",
+        url_name="recommended-bloggers",
+    )
+    @find_queryset_object_by_query_pk(
+        queryset=Campaign.objects.alive(),
+        entity_name="Campaign",
+    )
+    def recommended_bloggers(
+        self, request: DRFRequest, *args: Any, **kwargs: Any
+    ) -> DRFResponse:
+        """Bloggers of this niche who fit the budget and did not apply yet."""
+        campaign: Campaign = kwargs["object"]
+        self.check_object_permissions(request, campaign)
+
+        followers = Coalesce(
+            Subquery(
+                SocialAccount.objects.filter(
+                    blogger_id=OuterRef("pk"),
+                    platform=campaign.platform,
+                    deleted_at__isnull=True,
+                ).values("followers_count")[:1]
+            ),
+            0,
+        )
+        average_rating = Subquery(
+            Review.objects.filter(
+                target_id=OuterRef("user_id"),
+                deleted_at__isnull=True,
+            )
+            .values("target_id")
+            .annotate(value=Avg("rating"))
+            .values("value")[:1]
+        )
+
+        bloggers: QuerySet = (
+            BloggerProfile.objects.alive()
+            .filter(
+                niches=campaign.niche,
+                price_per_post__lte=campaign.budget,
+                user__is_active=True,
+            )
+            .exclude(user__collaborations__campaign=campaign)
+            .annotate(followers=followers, average_rating=average_rating)
+            .order_by("-followers", "price_per_post")[:RECOMMENDED_LIMIT]
+        )
+        return self.get_drf_response(
+            request=request,
+            data=bloggers,
+            serializer_class=RecommendedBloggerSerializer,
+            many=True,
+        )
+
+    @action(
+        methods=("GET",), detail=True, url_path="analytics", url_name="analytics"
+    )
+    @find_queryset_object_by_query_pk(
+        queryset=Campaign.objects.alive(),
+        entity_name="Campaign",
+    )
+    def analytics(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
+        """Posts, money and engagement of the whole campaign."""
+        campaign: Campaign = kwargs["object"]
+        self.check_object_permissions(request, campaign)
+
+        posts: QuerySet = Deliverable.objects.alive().filter(
+            contract__collaboration__campaign=campaign
+        )
+        totals = posts.aggregate(
+            posts=Count("id"),
+            views=Sum("views"),
+            likes=Sum("likes"),
+            comments=Sum("comments"),
+        )
+        money = (
+            Contract.objects.alive()
+            .filter(collaboration__campaign=campaign)
+            .aggregate(spent=Sum("total_amount"))
+        )
+
+        views: int = totals["views"] or 0
+        likes: int = totals["likes"] or 0
+        comments: int = totals["comments"] or 0
+        spent: Decimal = money["spent"] or Decimal("0.00")
+
+        data: dict[str, Any] = {
+            "posts": totals["posts"],
+            "views": views,
+            "likes": likes,
+            "comments": comments,
+            "spent": spent,
+            "engagement_rate": (
+                Decimal(likes + comments) * PERCENT / views
+                if views
+                else Decimal("0")
+            ),
+            "cpm": spent * CPM_BASE / views if views else Decimal("0"),
+            "top_posts": posts.order_by("-views")[:TOP_POSTS_LIMIT],
+        }
+        return self.get_drf_response(
+            request=request,
+            data=data,
+            serializer_class=CampaignAnalyticsSerializer,
         )

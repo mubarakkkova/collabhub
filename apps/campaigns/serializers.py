@@ -1,10 +1,12 @@
-"""Seriaizers of the campaigns app."""
+"""Serializers of the campaigns app."""
 
+from decimal import Decimal
 from typing import Any
 
-from django.utils.translation import gettext_lazy as _
 from rest_framework.serializers import (
     CharField,
+    DecimalField,
+    EmailField,
     IntegerField,
     ModelSerializer,
     Serializer,
@@ -12,74 +14,70 @@ from rest_framework.serializers import (
 )
 
 from apps.campaigns.models import Campaign
-from apps.users.models import Niche
-
-END_BEFORE_START = _("The end date cannot be before than the start date.")
-
-
-class NicheShortSerializer(ModelSerializer):
-    """Short form of a niche."""
-
-    class Meta:
-        """Meta class for NicheShortSerializer."""
-
-        model = Niche
-        fields = ("id", "name", "slug")
-
-
-class BusinessShortSerializer(Serializer):
-    """Short form of the business that owns the campaign."""
-
-    id = IntegerField(read_only=True)
-    full_name = CharField(read_only=True)
+from apps.deliverables.models import Deliverable
+from apps.users.models import BloggerProfile
 
 
 class CampaignListSerializer(ModelSerializer):
-    """One row of the campaign list."""
+    """Short campaign card for lists."""
 
-    niche = NicheShortSerializer(read_only=True)
-    business = BusinessShortSerializer(read_only=True)
+    business_name = CharField(
+        source="business.business_profile.company_name",
+        read_only=True,
+        default="",
+    )
+    niche_name = CharField(source="niche.name", read_only=True)
 
     class Meta:
-        """Meta class for CampaignListSerializer."""
-
         model = Campaign
         fields = (
             "id",
             "title",
-            "business",
-            "niche",
             "platform",
             "budget",
+            "status",
             "start_date",
             "end_date",
-            "status",
+            "business_name",
+            "niche_name",
             "created_at",
         )
 
 
-class CampaignDetailSerializer(CampaignListSerializer):
-    """One campaign with its text and fields."""
+class CampaignDetailSerializer(ModelSerializer):
+    """Full campaign card."""
 
-    days_left = IntegerField(read_only=True)
+    business_name = CharField(
+        source="business.business_profile.company_name",
+        read_only=True,
+        default="",
+    )
+    niche_name = CharField(source="niche.name", read_only=True)
 
-    class Meta(CampaignListSerializer.Meta):
-        """Meta class for CampaignDetailSerializer."""
-
+    class Meta:
+        model = Campaign
         fields = (
-            *CampaignListSerializer.Meta.fields,
+            "id",
+            "title",
             "description",
-            "days_left",
+            "platform",
+            "budget",
+            "status",
+            "start_date",
+            "end_date",
+            "business",
+            "business_name",
+            "niche",
+            "niche_name",
+            "created_at",
             "updated_at",
         )
 
 
 class CampaignWriteSerializer(ModelSerializer):
-    """Input of create and update."""
+    """Create and edit a campaign."""
 
     class Meta:
-        """Meta class for CampaignWriteSerializer."""
-
         model = Campaign
         fields = (
             "title",
@@ -91,14 +89,89 @@ class CampaignWriteSerializer(ModelSerializer):
             "end_date",
         )
 
+    def validate_budget(self, value: Decimal) -> Decimal:
+        """Budget must be positive."""
+        if value <= 0:
+            raise ValidationError("Budget must be greater than zero.")
+        return value
+
     def validate(self, attrs: dict[str, Any]) -> dict[str, Any]:
-        """Catch the wrong order of the dates."""
-        start_date = attrs.get("start_date") or getattr(
-            self.instance, "start_date", None
+        """End date must not precede start date."""
+        start_date = attrs.get(
+            "start_date",
+            getattr(self.instance, "start_date", None),
         )
-        end_date = attrs.get("end_date") or getattr(self.instance, "end_date", None)
-
+        end_date = attrs.get(
+            "end_date",
+            getattr(self.instance, "end_date", None),
+        )
         if start_date and end_date and end_date < start_date:
-            raise ValidationError({"end_date": [END_BEFORE_START]})
-
+            raise ValidationError(
+                {"end_date": "End date cannot be earlier than start date."}
+            )
         return attrs
+
+
+class CampaignStatsSerializer(Serializer):
+    """Application counts by status and average offered price."""
+
+    pending = IntegerField()
+    accepted = IntegerField()
+    rejected = IntegerField()
+    completed = IntegerField()
+    cancelled = IntegerField()
+    total = IntegerField()
+    average_offer = DecimalField(max_digits=12, decimal_places=2)
+
+
+class RecommendedBloggerSerializer(ModelSerializer):
+    """Blogger profile annotated with platform followers and average rating."""
+
+    email = EmailField(source="user.email", read_only=True)
+    followers = IntegerField(read_only=True)
+    average_rating = DecimalField(
+        max_digits=3,
+        decimal_places=2,
+        read_only=True,
+        allow_null=True,
+    )
+
+    class Meta:
+        model = BloggerProfile
+        fields = (
+            "id",
+            "user",
+            "email",
+            "bio",
+            "price_per_post",
+            "followers",
+            "average_rating",
+        )
+
+
+class TopPostSerializer(ModelSerializer):
+    """Short post summary inside campaign analytics."""
+
+    class Meta:
+        model = Deliverable
+        fields = (
+            "id",
+            "url",
+            "views",
+            "likes",
+            "comments",
+            "submitted_at",
+        )
+
+
+class CampaignAnalyticsSerializer(Serializer):
+    """Aggregated reach, spend, engagement rate, CPM and top posts."""
+
+    posts = IntegerField()
+    views = IntegerField()
+    likes = IntegerField()
+    comments = IntegerField()
+    spent = DecimalField(max_digits=12, decimal_places=2)
+    engagement_rate = DecimalField(max_digits=8, decimal_places=2)
+    cpm = DecimalField(max_digits=10, decimal_places=2)
+    top_posts = TopPostSerializer(many=True)
