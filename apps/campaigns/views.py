@@ -2,12 +2,18 @@
 
 from typing import Any
 
+from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db.models import Q, QuerySet
+from rest_framework.decorators import action
 from rest_framework.pagination import PageNumberPagination
 from rest_framework.permissions import AllowAny, BasePermission
 from rest_framework.request import Request as DRFRequest
 from rest_framework.response import Response as DRFResponse
-from rest_framework.status import HTTP_201_CREATED, HTTP_204_NO_CONTENT
+from rest_framework.status import (
+    HTTP_201_CREATED,
+    HTTP_204_NO_CONTENT,
+    HTTP_409_CONFLICT,
+)
 from rest_framework.viewsets import ViewSet
 
 from apps.abstracts.decorators import (
@@ -51,6 +57,9 @@ class CampaignViewSet(DRFResponseMixin, ViewSet):
         "create": (IsBusiness,),
         "partial_update": (IsBusiness, IsCampaignOwner, CampaignIsEditable),
         "destroy": (IsBusiness, IsCampaignOwner, CampaignIsEditable),
+        "my": (IsBusiness,),
+        "activate": (IsBusiness, IsCampaignOwner, CampaignIsEditable),
+        "close": (IsBusiness, IsCampaignOwner),
     }
 
     def get_permissions(self) -> list[BasePermission]:
@@ -173,3 +182,64 @@ class CampaignViewSet(DRFResponseMixin, ViewSet):
         self.check_object_permissions(request, campaign)
         campaign.delete()
         return DRFResponse(status=HTTP_204_NO_CONTENT)
+
+    @action(methods=("GET",), detail=False, url_path="my", url_name="my")
+    def my(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
+        """Every campaign of this business, drafts and closed ones included."""
+        queryset: QuerySet = self.apply_filters(
+            self.get_base_queryset().filter(business=request.user),
+            request,
+        )
+        return self.get_drf_response(
+            request=request,
+            data=queryset,
+            serializer_class=CampaignListSerializer,
+            many=True,
+            paginator=self.get_paginator(),
+        )
+
+    @action(
+        methods=("POST",), detail=True, url_path="activate", url_name="activate"
+    )
+    @find_queryset_object_by_query_pk(
+        queryset=Campaign.objects.alive(),
+        entity_name="Campaign",
+    )
+    def activate(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
+        """Publish a draft campaign."""
+        campaign: Campaign = kwargs["object"]
+        self.check_object_permissions(request, campaign)
+        try:
+            campaign.activate()
+        except DjangoValidationError as error:
+            return DRFResponse(
+                data={"detail": error.messages[0]},
+                status=HTTP_409_CONFLICT,
+            )
+        return self.get_drf_response(
+            request=request,
+            data=campaign,
+            serializer_class=CampaignDetailSerializer,
+        )
+
+    @action(methods=("POST",), detail=True, url_path="close", url_name="close")
+    @find_queryset_object_by_query_pk(
+        queryset=Campaign.objects.alive(),
+        entity_name="Campaign",
+    )
+    def close(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
+        """Stop the campaign. After that it can only be read."""
+        campaign: Campaign = kwargs["object"]
+        self.check_object_permissions(request, campaign)
+        try:
+            campaign.close()
+        except DjangoValidationError as error:
+            return DRFResponse(
+                data={"detail": error.messages[0]},
+                status=HTTP_409_CONFLICT,
+            )
+        return self.get_drf_response(
+            request=request,
+            data=campaign,
+            serializer_class=CampaignDetailSerializer,
+        )
