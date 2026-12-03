@@ -1,8 +1,8 @@
 """Secrets from .env and settings of third-party libraries."""
 
 from datetime import timedelta
-
 from celery.schedules import crontab
+
 from decouple import config
 
 SECRET_KEY: str = config("COLLAB_SECRET_KEY", cast=str)
@@ -49,9 +49,9 @@ CELERY_ACCEPT_CONTENT = ["json"]
 CELERY_TASK_SERIALIZER = "json"
 CELERY_RESULT_SERIALIZER = "json"
 CELERY_BEAT_SCHEDULE = {
-    "users-cleanup-unverified-users": {
-        "task": "users.cleanup_unverified_users",
-        "schedule": crontab(hour=3, minute=0),
+    "collaborations-expire-stale": {
+        "task": "collaborations.expire_stale_collaborations",
+        "schedule": crontab(hour=3, minute=10),
     }
 }
 
