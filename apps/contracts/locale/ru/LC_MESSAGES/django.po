@@ -1,0 +1,218 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# CollabHub team, 2026.
+# 
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-03 15:00+0500\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: ru\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=4; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
+"n%10<=4 && (n%100<12 || n%100>14) ? 1 : n%10==0 || (n%10>=5 && n%10<=9) || "
+"(n%100>=11 && n%100<=14)? 2 : 3);\n"
+
+msgid "Search by contract ID or collaboration ID"
+msgstr "Поиск по ID контракта или ID заявки"
+
+msgid "General information"
+msgstr "Общая информация"
+
+msgid "Financial details"
+msgstr "Финансовые данные"
+
+msgid "Cancellation"
+msgstr "Отмена"
+
+msgid "Date and time information"
+msgstr "Дата и время"
+
+msgid "Items qty"
+msgstr "Кол-во единиц"
+
+msgid "Computed total"
+msgstr "Расчётная сумма"
+
+msgid "Search by item ID or contract ID"
+msgstr "Поиск по ID пункта или ID контракта"
+
+msgid "Pricing"
+msgstr "Цены"
+
+msgid "Subtotal"
+msgstr "Сумма по пункту"
+
+msgid "Draft"
+msgstr "Черновик"
+
+msgid "Agreed"
+msgstr "Согласован"
+
+msgid "In Progress"
+msgstr "В работе"
+
+msgid "Completed"
+msgstr "Завершён"
+
+msgid "Cancelled"
+msgstr "Отменён"
+
+msgid "Post"
+msgstr "Пост"
+
+msgid "Reels"
+msgstr "Reels"
+
+msgid "Story"
+msgstr "Сторис"
+
+msgid "collaboration"
+msgstr "заявка"
+
+msgid "total amount"
+msgstr "общая сумма"
+
+msgid "Total contract amount in KZT."
+msgstr "Общая сумма контракта в тенге."
+
+msgid "deadline"
+msgstr "дедлайн"
+
+msgid "Date by which all deliverables must be submitted."
+msgstr "Дата, до которой нужно сдать все публикации."
+
+msgid "status"
+msgstr "статус"
+
+msgid "cancel reason"
+msgstr "причина отмены"
+
+msgid "Why the contract was cancelled."
+msgstr "Почему контракт был отменён."
+
+msgid "cancelled by"
+msgstr "кто отменил"
+
+msgid "cancelled at"
+msgstr "когда отменён"
+
+msgid "contract"
+msgstr "контракт"
+
+msgid "contracts"
+msgstr "контракты"
+
+#, python-format
+msgid "Contract #%(id)s — %(status)s"
+msgstr "Контракт №%(id)s — %(status)s"
+
+msgid "content type"
+msgstr "тип контента"
+
+msgid "What the blogger delivers: post, story or reels."
+msgstr "Что сдаёт блогер: пост, сторис или reels."
+
+msgid "quantity"
+msgstr "количество"
+
+msgid "How many pieces of this content type."
+msgstr "Сколько единиц этого типа контента."
+
+msgid "price"
+msgstr "цена"
+
+msgid "Price per piece in KZT."
+msgstr "Цена за единицу в тенге."
+
+msgid "contract item"
+msgstr "пункт контракта"
+
+msgid "contract items"
+msgstr "пункты контракта"
+
+msgid "You are not a participant of this contract."
+msgstr "Вы не участник этого контракта."
+
+msgid "Only the business of this contract can do this."
+msgstr "Это может сделать только бизнес этого контракта."
+
+msgid "Only the blogger of this contract can do this."
+msgstr "Это может сделать только блогер этого контракта."
+
+msgid "Only a contract with the status 'draft' can be changed."
+msgstr "Изменить можно только контракт со статусом «черновик»."
+
+msgid "The quantity must be at least 1."
+msgstr "Количество должно быть не меньше 1."
+
+msgid "The price cannot be negative."
+msgstr "Цена не может быть отрицательной."
+
+msgid "This contract already has an item with this content type."
+msgstr "В этом контракте уже есть пункт с таким типом контента."
+
+msgid "The deadline cannot be in the past."
+msgstr "Дедлайн не может быть в прошлом."
+
+msgid "You can create a contract only for your own campaign."
+msgstr "Создать контракт можно только для своей кампании."
+
+msgid "A contract can be created only for an accepted application."
+msgstr "Контракт можно создать только для принятой заявки."
+
+msgid "This application already has a contract."
+msgstr "По этой заявке уже есть контракт."
+
+#, python-format
+msgid "Contract #%(id)s for \"%(title)s\": %(status)s"
+msgstr "Контракт №%(id)s по «%(title)s»: %(status)s"
+
+#, python-format
+msgid ""
+"The status of contract #%(id)s has changed to %(status)s. Deadline: "
+"%(deadline)s."
+msgstr "Статус контракта №%(id)s изменился на «%(status)s». Дедлайн: %(deadline)s."
+
+#, python-format
+msgid "Reason: %(reason)s"
+msgstr "Причина: %(reason)s"
+
+#, python-format
+msgid "Deadline of contract #%(id)s is in %(days)s days"
+msgstr "До дедлайна контракта №%(id)s осталось %(days)s дн."
+
+#, python-format
+msgid "Please submit all posts for \"%(title)s\" by %(deadline)s."
+msgstr "Пожалуйста, сдайте все публикации по «%(title)s» до %(deadline)s."
+
+#, python-format
+msgid "Contract #%(id)s is overdue"
+msgstr "Контракт №%(id)s просрочен"
+
+#, python-format
+msgid ""
+"The deadline of the contract for \"%(title)s\" was %(deadline)s, but the "
+"contract is still in progress."
+msgstr "Дедлайн контракта по «%(title)s» был %(deadline)s, но контракт всё ещё в работе."
+
+#, python-format
+msgid "The contract cannot go from '%(old)s' to '%(new)s'."
+msgstr "Контракт нельзя перевести из «%(old)s» в «%(new)s»."
+
+msgid "The contract can be completed only when all posts are approved."
+msgstr "Контракт можно завершить, только когда все публикации приняты."
+
+#, python-format
+msgid "Contract with ID %(pk)s was not found."
+msgstr "Контракт с ID %(pk)s не найден."
+
+#, python-format
+msgid "Contract item with ID %(pk)s was not found."
+msgstr "Пункт контракта с ID %(pk)s не найден."

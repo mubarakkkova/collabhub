@@ -1,0 +1,216 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# CollabHub team, 2026.
+# 
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-03 15:00+0500\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: kk\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n!=1);\n"
+
+msgid "Search by contract ID or collaboration ID"
+msgstr "Келісімшарт ID немесе өтінім ID бойынша іздеу"
+
+msgid "General information"
+msgstr "Жалпы ақпарат"
+
+msgid "Financial details"
+msgstr "Қаржылық мәліметтер"
+
+msgid "Cancellation"
+msgstr "Бас тарту"
+
+msgid "Date and time information"
+msgstr "Күні мен уақыты"
+
+msgid "Items qty"
+msgstr "Бірлік саны"
+
+msgid "Computed total"
+msgstr "Есептелген сома"
+
+msgid "Search by item ID or contract ID"
+msgstr "Тармақ ID немесе келісімшарт ID бойынша іздеу"
+
+msgid "Pricing"
+msgstr "Бағалар"
+
+msgid "Subtotal"
+msgstr "Тармақ сомасы"
+
+msgid "Draft"
+msgstr "Жоба"
+
+msgid "Agreed"
+msgstr "Келісілді"
+
+msgid "In Progress"
+msgstr "Орындалуда"
+
+msgid "Completed"
+msgstr "Аяқталды"
+
+msgid "Cancelled"
+msgstr "Бас тартылды"
+
+msgid "Post"
+msgstr "Пост"
+
+msgid "Reels"
+msgstr "Reels"
+
+msgid "Story"
+msgstr "Сторис"
+
+msgid "collaboration"
+msgstr "өтінім"
+
+msgid "total amount"
+msgstr "жалпы сома"
+
+msgid "Total contract amount in KZT."
+msgstr "Келісімшарттың жалпы сомасы, теңгемен."
+
+msgid "deadline"
+msgstr "мерзім"
+
+msgid "Date by which all deliverables must be submitted."
+msgstr "Барлық жарияланымдарды тапсыру керек күн."
+
+msgid "status"
+msgstr "мәртебе"
+
+msgid "cancel reason"
+msgstr "бас тарту себебі"
+
+msgid "Why the contract was cancelled."
+msgstr "Келісімшарттан неге бас тартылды."
+
+msgid "cancelled by"
+msgstr "кім бас тартты"
+
+msgid "cancelled at"
+msgstr "бас тартылған уақыты"
+
+msgid "contract"
+msgstr "келісімшарт"
+
+msgid "contracts"
+msgstr "келісімшарттар"
+
+#, python-format
+msgid "Contract #%(id)s — %(status)s"
+msgstr "Келісімшарт №%(id)s — %(status)s"
+
+msgid "content type"
+msgstr "контент түрі"
+
+msgid "What the blogger delivers: post, story or reels."
+msgstr "Блогер не тапсырады: пост, сторис немесе reels."
+
+msgid "quantity"
+msgstr "саны"
+
+msgid "How many pieces of this content type."
+msgstr "Осы контент түрінің неше данасы."
+
+msgid "price"
+msgstr "бағасы"
+
+msgid "Price per piece in KZT."
+msgstr "Бір данасының бағасы, теңгемен."
+
+msgid "contract item"
+msgstr "келісімшарт тармағы"
+
+msgid "contract items"
+msgstr "келісімшарт тармақтары"
+
+msgid "You are not a participant of this contract."
+msgstr "Сіз бұл келісімшарттың қатысушысы емессіз."
+
+msgid "Only the business of this contract can do this."
+msgstr "Мұны тек осы келісімшарттың бизнесі жасай алады."
+
+msgid "Only the blogger of this contract can do this."
+msgstr "Мұны тек осы келісімшарттың блогері жасай алады."
+
+msgid "Only a contract with the status 'draft' can be changed."
+msgstr "Тек «жоба» мәртебесіндегі келісімшартты өзгертуге болады."
+
+msgid "The quantity must be at least 1."
+msgstr "Саны кемінде 1 болуы керек."
+
+msgid "The price cannot be negative."
+msgstr "Баға теріс бола алмайды."
+
+msgid "This contract already has an item with this content type."
+msgstr "Бұл келісімшартта осындай контент түрі бар тармақ бұрыннан бар."
+
+msgid "The deadline cannot be in the past."
+msgstr "Мерзім өткен күн бола алмайды."
+
+msgid "You can create a contract only for your own campaign."
+msgstr "Келісімшартты тек өз науқаныңыз үшін жасай аласыз."
+
+msgid "A contract can be created only for an accepted application."
+msgstr "Келісімшартты тек қабылданған өтінім үшін жасауға болады."
+
+msgid "This application already has a contract."
+msgstr "Бұл өтінім бойынша келісімшарт бұрыннан бар."
+
+#, python-format
+msgid "Contract #%(id)s for \"%(title)s\": %(status)s"
+msgstr "«%(title)s» бойынша №%(id)s келісімшарт: %(status)s"
+
+#, python-format
+msgid ""
+"The status of contract #%(id)s has changed to %(status)s. Deadline: "
+"%(deadline)s."
+msgstr "№%(id)s келісімшарттың мәртебесі «%(status)s» болып өзгерді. Мерзімі: %(deadline)s."
+
+#, python-format
+msgid "Reason: %(reason)s"
+msgstr "Себебі: %(reason)s"
+
+#, python-format
+msgid "Deadline of contract #%(id)s is in %(days)s days"
+msgstr "№%(id)s келісімшарт мерзіміне %(days)s күн қалды"
+
+#, python-format
+msgid "Please submit all posts for \"%(title)s\" by %(deadline)s."
+msgstr "«%(title)s» бойынша барлық жарияланымдарды %(deadline)s дейін тапсырыңыз."
+
+#, python-format
+msgid "Contract #%(id)s is overdue"
+msgstr "№%(id)s келісімшарттың мерзімі өтіп кетті"
+
+#, python-format
+msgid ""
+"The deadline of the contract for \"%(title)s\" was %(deadline)s, but the "
+"contract is still in progress."
+msgstr "«%(title)s» бойынша келісімшарттың мерзімі %(deadline)s болатын, бірақ келісімшарт әлі орындалуда."
+
+#, python-format
+msgid "The contract cannot go from '%(old)s' to '%(new)s'."
+msgstr "Келісімшартты «%(old)s» мәртебесінен «%(new)s» мәртебесіне ауыстыру мүмкін емес."
+
+msgid "The contract can be completed only when all posts are approved."
+msgstr "Келісімшартты барлық жарияланымдар қабылданғанда ғана аяқтауға болады."
+
+#, python-format
+msgid "Contract with ID %(pk)s was not found."
+msgstr "ID %(pk)s келісімшарты табылмады."
+
+#, python-format
+msgid "Contract item with ID %(pk)s was not found."
+msgstr "ID %(pk)s келісімшарт тармағы табылмады."

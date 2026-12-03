@@ -8,6 +8,7 @@ from django.contrib.admin import (
 )
 from django.core.handlers.wsgi import WSGIRequest
 from django.db.models import F, QuerySet, Sum
+from django.utils.translation import gettext_lazy as _
 
 from apps.contracts.models import Contract, ContractItem
 
@@ -47,8 +48,9 @@ class ContractAdmin(ModelAdmin):
         "id",
         "collaboration__id",
     )
-    search_help_text = "Search by contract ID or collaboration ID"
+    search_help_text = _("Search by contract ID or collaboration ID")
     list_select_related = ("collaboration",)
+    raw_id_fields = ("cancelled_by",)
     ordering = ("-created_at",)
     date_hierarchy = "created_at"
     list_per_page = 25
@@ -61,7 +63,7 @@ class ContractAdmin(ModelAdmin):
     )
     fieldsets = (
         (
-            "General information",
+            _("General information"),
             {
                 "fields": (
                     "id",
@@ -71,7 +73,7 @@ class ContractAdmin(ModelAdmin):
             },
         ),
         (
-            "Financial details",
+            _("Financial details"),
             {
                 "fields": (
                     "total_amount",
@@ -80,7 +82,18 @@ class ContractAdmin(ModelAdmin):
             },
         ),
         (
-            "Date and time information",
+            _("Cancellation"),
+            {
+                "classes": ("collapse",),
+                "fields": (
+                    "cancel_reason",
+                    "cancelled_by",
+                    "cancelled_at",
+                ),
+            },
+        ),
+        (
+            _("Date and time information"),
             {
                 "classes": ("collapse",),
                 "fields": (
@@ -108,11 +121,11 @@ class ContractAdmin(ModelAdmin):
             )
         )
 
-    @display(description="Items qty", ordering="_items_count")
+    @display(description=_("Items qty"), ordering="_items_count")
     def items_count(self, obj: Contract) -> int:
         return obj._items_count  # noqa: ANN401
 
-    @display(description="Computed total", ordering="_items_total")
+    @display(description=_("Computed total"), ordering="_items_total")
     def items_total(self, obj: Contract) -> Decimal:
         return obj._items_total  # noqa: ANN401
 
@@ -136,7 +149,7 @@ class ContractItemAdmin(ModelAdmin):
         "id",
         "contract__id",
     )
-    search_help_text = "Search by item ID or contract ID"
+    search_help_text = _("Search by item ID or contract ID")
     list_select_related = ("contract",)
     ordering = ("contract", "content_type")
     list_per_page = 25
@@ -150,7 +163,7 @@ class ContractItemAdmin(ModelAdmin):
     )
     fieldsets = (
         (
-            "General information",
+            _("General information"),
             {
                 "fields": (
                     "id",
@@ -160,7 +173,7 @@ class ContractItemAdmin(ModelAdmin):
             },
         ),
         (
-            "Pricing",
+            _("Pricing"),
             {
                 "fields": (
                     "quantity",
@@ -170,7 +183,7 @@ class ContractItemAdmin(ModelAdmin):
             },
         ),
         (
-            "Date and time information",
+            _("Date and time information"),
             {
                 "classes": ("collapse",),
                 "fields": (
@@ -182,6 +195,6 @@ class ContractItemAdmin(ModelAdmin):
         ),
     )
 
-    @display(description="Subtotal")
+    @display(description=_("Subtotal"))
     def subtotal_display(self, obj: ContractItem) -> Decimal:
         return obj.subtotal

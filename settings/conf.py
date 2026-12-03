@@ -2,6 +2,7 @@
 
 from datetime import timedelta
 
+from celery.schedules import crontab
 from decouple import config
 
 SECRET_KEY: str = config("COLLAB_SECRET_KEY", cast=str)
@@ -47,7 +48,12 @@ CELERY_RESULT_BACKEND = REDIS_URL
 CELERY_ACCEPT_CONTENT = ["json"]
 CELERY_TASK_SERIALIZER = "json"
 CELERY_RESULT_SERIALIZER = "json"
-CELERY_BEAT_SCHEDULE = {}
+CELERY_BEAT_SCHEDULE = {
+    "contracts-remind-deadlines": {
+        "task": "contracts.remind_contract_deadlines",
+        "schedule": crontab(hour=9, minute=0),
+    },
+}
 
 
 # ------------EMAIL-----------------
