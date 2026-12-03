@@ -11,6 +11,7 @@ from django.contrib.auth.admin import UserAdmin
 from django.core.handlers.wsgi import WSGIRequest
 from django.db.models import Count, Q, QuerySet, Sum
 from django.utils.html import format_html
+from django.utils.translation import gettext_lazy as _
 
 from apps.users.filters import IsDeletedListFilter
 from apps.users.forms import (
@@ -33,7 +34,7 @@ class BusinessProfileInline(StackedInline):
     model = BusinessProfile
     extra = 0
     can_delete = False
-    verbose_name_plural = "Business profile"
+    verbose_name_plural = _("Business profile")
     fields = (
         "company_name",
         "website",
@@ -48,7 +49,7 @@ class BloggerProfileInline(StackedInline):
     model = BloggerProfile
     extra = 0
     can_delete = False
-    verbose_name_plural = "Blogger profile"
+    verbose_name_plural = _("Blogger profile")
     filter_horizontal = ("niches",)
     fields = (
         "nickname",
@@ -189,7 +190,7 @@ class CustomUserAdmin(UserAdmin):
         ),
     )
 
-    @display(description="Status")
+    @display(description=_("Status"))
     def deleted_status(self, obj: CustomUser) -> str:
         """Show the soft delete mark as a colored word."""
         color, label = ("red", "Deleted") if obj.deleted_at else ("green", "Active")
@@ -286,12 +287,12 @@ class NicheAdmin(ModelAdmin):
             )
         )
 
-    @display(description="Bloggers", ordering="bloggers_total")
+    @display(description=_("Bloggers"), ordering="bloggers_total")
     def bloggers_count(self, obj: Niche) -> int:
         """Show how many bloggers work in this niche."""
         return obj.bloggers_total
 
-    @display(description="Status")
+    @display(description=_("Status"))
     def deleted_status(self, obj: Niche) -> str:
         """Show the soft delete mark as a colored word."""
         color, label = ("red", "Deleted") if obj.deleted_at else ("green", "Active")
@@ -458,7 +459,7 @@ class BloggerProfileAdmin(ModelAdmin):
             )
         )
 
-    @display(description="Followers", ordering="followers_total")
+    @display(description=_("Followers"), ordering="followers_total")
     def followers_total_count(self, obj: BloggerProfile) -> int:
         """Show the followers of all social accounts of the blogger."""
         return obj.followers_total or 0

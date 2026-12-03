@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-25 16:13+0500\n"
+"POT-Creation-Date: 2026-12-03 17:46+0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,6 +17,34 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n!=1);\n"
+
+#: apps/users/admin.py:37
+msgid "Business profile"
+msgstr "Бизнес профилі"
+
+#: apps/users/admin.py:52
+msgid "Blogger profile"
+msgstr "Блогер профилі"
+
+#: apps/users/admin.py:193 apps/users/admin.py:295
+msgid "Status"
+msgstr "Мәртебе"
+
+#: apps/users/admin.py:290
+msgid "Bloggers"
+msgstr "Блогерлер"
+
+#: apps/users/admin.py:462
+msgid "Followers"
+msgstr "Жазылушылар"
+
+#: apps/users/apps.py:8
+msgid "Users"
+msgstr "Пайдаланушылар"
+
+#: apps/users/forms.py:52
+msgid "The niche name is too short"
+msgstr "Ниша атауы тым қысқа"
 
 #: apps/users/models.py:38
 msgid "Business"
@@ -303,17 +331,17 @@ msgstr "Сізде блогер профилі бар."
 msgid "price_min must not be bigger than price_max."
 msgstr "price_min мәні price_max мәнінен үлкен болмауы керек."
 
-#: apps/users/tasks.py:31
+#: apps/users/tasks.py:30
 msgid "CollabHub: confirm your email"
 msgstr "CollabHub: поштаңызды растаңыз"
 
-#: apps/users/tasks.py:33
-msgid "CollabHub: password reset"
+#: apps/users/tasks.py:32
+msgid "CollabHub password reset"
 msgstr "CollabHub: құпиясөзді қалпына келтіру"
 
-#: apps/users/tasks.py:35
+#: apps/users/tasks.py:34
 #, python-format
-msgid "Hello, %(name)s! Your code: %(code)s. It works %(minutes)s minutes."
+msgid "Hello, %(name)s! Your code : %(code)s. It works %(minutes)s minutes."
 msgstr ""
 "Сәлеметсіз бе, %(name)s! Сіздің кодыңыз: %(code)s. Ол %(minutes)s минут "
 "жарамды."

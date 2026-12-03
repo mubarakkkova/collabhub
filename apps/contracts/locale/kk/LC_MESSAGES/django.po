@@ -2,12 +2,12 @@
 # Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
 # This file is distributed under the same license as the PACKAGE package.
 # CollabHub team, 2026.
-# 
+#
 msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 15:00+0500\n"
+"POT-Creation-Date: 2026-12-03 17:46+0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,200 +17,274 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n!=1);\n"
 
+#: apps/contracts/admin.py:51
 msgid "Search by contract ID or collaboration ID"
 msgstr "Келісімшарт ID немесе өтінім ID бойынша іздеу"
 
+#: apps/contracts/admin.py:66 apps/contracts/admin.py:166
 msgid "General information"
 msgstr "Жалпы ақпарат"
 
+#: apps/contracts/admin.py:76
 msgid "Financial details"
 msgstr "Қаржылық мәліметтер"
 
+#: apps/contracts/admin.py:85
 msgid "Cancellation"
 msgstr "Бас тарту"
 
+#: apps/contracts/admin.py:96 apps/contracts/admin.py:186
 msgid "Date and time information"
 msgstr "Күні мен уақыты"
 
+#: apps/contracts/admin.py:124
 msgid "Items qty"
 msgstr "Бірлік саны"
 
+#: apps/contracts/admin.py:128
 msgid "Computed total"
 msgstr "Есептелген сома"
 
+#: apps/contracts/admin.py:152
 msgid "Search by item ID or contract ID"
 msgstr "Тармақ ID немесе келісімшарт ID бойынша іздеу"
 
+#: apps/contracts/admin.py:176
 msgid "Pricing"
 msgstr "Бағалар"
 
+#: apps/contracts/admin.py:198
 msgid "Subtotal"
 msgstr "Тармақ сомасы"
 
+#: apps/contracts/apps.py:8
+msgid "Contracts"
+msgstr "Келісімшарттар"
+
+#: apps/contracts/models.py:34
 msgid "Draft"
 msgstr "Жоба"
 
+#: apps/contracts/models.py:35
 msgid "Agreed"
 msgstr "Келісілді"
 
+#: apps/contracts/models.py:36
 msgid "In Progress"
 msgstr "Орындалуда"
 
+#: apps/contracts/models.py:37
 msgid "Completed"
 msgstr "Аяқталды"
 
+#: apps/contracts/models.py:38
 msgid "Cancelled"
 msgstr "Бас тартылды"
 
+#: apps/contracts/models.py:42
 msgid "Post"
 msgstr "Пост"
 
+#: apps/contracts/models.py:43
 msgid "Reels"
 msgstr "Reels"
 
+#: apps/contracts/models.py:44
 msgid "Story"
 msgstr "Сторис"
 
+#: apps/contracts/models.py:70
 msgid "collaboration"
 msgstr "өтінім"
 
+#: apps/contracts/models.py:76
 msgid "total amount"
 msgstr "жалпы сома"
 
+#: apps/contracts/models.py:77
 msgid "Total contract amount in KZT."
 msgstr "Келісімшарттың жалпы сомасы, теңгемен."
 
+#: apps/contracts/models.py:80
 msgid "deadline"
 msgstr "мерзім"
 
+#: apps/contracts/models.py:81
 msgid "Date by which all deliverables must be submitted."
 msgstr "Барлық жарияланымдарды тапсыру керек күн."
 
+#: apps/contracts/models.py:88
 msgid "status"
 msgstr "мәртебе"
 
+#: apps/contracts/models.py:93
 msgid "cancel reason"
 msgstr "бас тарту себебі"
 
+#: apps/contracts/models.py:94
 msgid "Why the contract was cancelled."
 msgstr "Келісімшарттан неге бас тартылды."
 
+#: apps/contracts/models.py:102
 msgid "cancelled by"
 msgstr "кім бас тартты"
 
+#: apps/contracts/models.py:107
 msgid "cancelled at"
 msgstr "бас тартылған уақыты"
 
+#: apps/contracts/models.py:117 apps/contracts/models.py:195
 msgid "contract"
 msgstr "келісімшарт"
 
+#: apps/contracts/models.py:118
 msgid "contracts"
 msgstr "келісімшарттар"
 
+#: apps/contracts/models.py:139
 #, python-format
 msgid "Contract #%(id)s — %(status)s"
 msgstr "Келісімшарт №%(id)s — %(status)s"
 
+#: apps/contracts/models.py:200
 msgid "content type"
 msgstr "контент түрі"
 
+#: apps/contracts/models.py:201
 msgid "What the blogger delivers: post, story or reels."
 msgstr "Блогер не тапсырады: пост, сторис немесе reels."
 
+#: apps/contracts/models.py:205
 msgid "quantity"
 msgstr "саны"
 
+#: apps/contracts/models.py:206
 msgid "How many pieces of this content type."
 msgstr "Осы контент түрінің неше данасы."
 
+#: apps/contracts/models.py:212
 msgid "price"
 msgstr "бағасы"
 
+#: apps/contracts/models.py:213
 msgid "Price per piece in KZT."
 msgstr "Бір данасының бағасы, теңгемен."
 
+#: apps/contracts/models.py:221
 msgid "contract item"
 msgstr "келісімшарт тармағы"
 
+#: apps/contracts/models.py:222
 msgid "contract items"
 msgstr "келісімшарт тармақтары"
 
+#: apps/contracts/permissions.py:32
 msgid "You are not a participant of this contract."
 msgstr "Сіз бұл келісімшарттың қатысушысы емессіз."
 
+#: apps/contracts/permissions.py:53
 msgid "Only the business of this contract can do this."
 msgstr "Мұны тек осы келісімшарттың бизнесі жасай алады."
 
+#: apps/contracts/permissions.py:72
 msgid "Only the blogger of this contract can do this."
 msgstr "Мұны тек осы келісімшарттың блогері жасай алады."
 
+#: apps/contracts/permissions.py:91
 msgid "Only a contract with the status 'draft' can be changed."
 msgstr "Тек «жоба» мәртебесіндегі келісімшартты өзгертуге болады."
 
+#: apps/contracts/serializers.py:72
 msgid "The quantity must be at least 1."
 msgstr "Саны кемінде 1 болуы керек."
 
+#: apps/contracts/serializers.py:78
 msgid "The price cannot be negative."
 msgstr "Баға теріс бола алмайды."
 
+#: apps/contracts/serializers.py:89 apps/contracts/views.py:472
+#: apps/contracts/views.py:504
 msgid "This contract already has an item with this content type."
 msgstr "Бұл келісімшартта осындай контент түрі бар тармақ бұрыннан бар."
 
+#: apps/contracts/serializers.py:152
 msgid "The deadline cannot be in the past."
 msgstr "Мерзім өткен күн бола алмайды."
 
+#: apps/contracts/serializers.py:180
 msgid "You can create a contract only for your own campaign."
 msgstr "Келісімшартты тек өз науқаныңыз үшін жасай аласыз."
 
+#: apps/contracts/serializers.py:184
 msgid "A contract can be created only for an accepted application."
 msgstr "Келісімшартты тек қабылданған өтінім үшін жасауға болады."
 
+#: apps/contracts/serializers.py:193 apps/contracts/views.py:254
 msgid "This application already has a contract."
 msgstr "Бұл өтінім бойынша келісімшарт бұрыннан бар."
 
+#: apps/contracts/tasks.py:73
 #, python-format
 msgid "Contract #%(id)s for \"%(title)s\": %(status)s"
 msgstr "«%(title)s» бойынша №%(id)s келісімшарт: %(status)s"
 
+#: apps/contracts/tasks.py:79
 #, python-format
 msgid ""
 "The status of contract #%(id)s has changed to %(status)s. Deadline: "
 "%(deadline)s."
-msgstr "№%(id)s келісімшарттың мәртебесі «%(status)s» болып өзгерді. Мерзімі: %(deadline)s."
+msgstr ""
+"№%(id)s келісімшарттың мәртебесі «%(status)s» болып өзгерді. Мерзімі: "
+"%(deadline)s."
 
+#: apps/contracts/tasks.py:87
 #, python-format
 msgid "Reason: %(reason)s"
 msgstr "Себебі: %(reason)s"
 
+#: apps/contracts/tasks.py:131
 #, python-format
 msgid "Deadline of contract #%(id)s is in %(days)s days"
 msgstr "№%(id)s келісімшарт мерзіміне %(days)s күн қалды"
 
+#: apps/contracts/tasks.py:136
 #, python-format
 msgid "Please submit all posts for \"%(title)s\" by %(deadline)s."
-msgstr "«%(title)s» бойынша барлық жарияланымдарды %(deadline)s дейін тапсырыңыз."
+msgstr ""
+"«%(title)s» бойынша барлық жарияланымдарды %(deadline)s дейін тапсырыңыз."
 
+#: apps/contracts/tasks.py:152
 #, python-format
 msgid "Contract #%(id)s is overdue"
 msgstr "№%(id)s келісімшарттың мерзімі өтіп кетті"
 
+#: apps/contracts/tasks.py:154
 #, python-format
 msgid ""
 "The deadline of the contract for \"%(title)s\" was %(deadline)s, but the "
 "contract is still in progress."
-msgstr "«%(title)s» бойынша келісімшарттың мерзімі %(deadline)s болатын, бірақ келісімшарт әлі орындалуда."
+msgstr ""
+"«%(title)s» бойынша келісімшарттың мерзімі %(deadline)s болатын, бірақ "
+"келісімшарт әлі орындалуда."
 
+#: apps/contracts/views.py:203
 #, python-format
 msgid "The contract cannot go from '%(old)s' to '%(new)s'."
-msgstr "Келісімшартты «%(old)s» мәртебесінен «%(new)s» мәртебесіне ауыстыру мүмкін емес."
+msgstr ""
+"Келісімшартты «%(old)s» мәртебесінен «%(new)s» мәртебесіне ауыстыру мүмкін "
+"емес."
 
+#: apps/contracts/views.py:323
 msgid "The contract can be completed only when all posts are approved."
-msgstr "Келісімшартты барлық жарияланымдар қабылданғанда ғана аяқтауға болады."
+msgstr ""
+"Келісімшартты барлық жарияланымдар қабылданғанда ғана аяқтауға болады."
 
+#: apps/contracts/views.py:406
 #, python-format
 msgid "Contract with ID %(pk)s was not found."
 msgstr "ID %(pk)s келісімшарты табылмады."
 
+#: apps/contracts/views.py:416
 #, python-format
 msgid "Contract item with ID %(pk)s was not found."
 msgstr "ID %(pk)s келісімшарт тармағы табылмады."

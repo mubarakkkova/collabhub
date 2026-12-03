@@ -14,6 +14,7 @@ from django.db.models import QuerySet
 from django.forms import ModelForm
 from django.http import HttpRequest
 from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
 
 from apps.campaigns.models import Campaign, CampaignStatus
 
@@ -100,15 +101,15 @@ class CampaignAdmin(ModelAdmin):
         ),
     )
 
-    @display(description="Days left", ordering="end_date")
+    @display(description=_("Days left"), ordering="end_date")
     def days_left(self, obj: Campaign) -> int:
         return obj.days_left
 
-    @display(description="Running", boolean=True)
+    @display(description=_("Running"), boolean=True)
     def is_running(self, obj: Campaign) -> bool:
         return obj.is_running
 
-    @display(description="Deleted", boolean=True)
+    @display(description=_("Deleted"), boolean=True)
     def is_deleted(self, obj: Campaign) -> bool:
         return obj.deleted_at is not None
 
@@ -126,16 +127,16 @@ class CampaignAdmin(ModelAdmin):
         """Soft delete keeps related rows, so PROTECT must not block it."""
         return [str(obj) for obj in objs], {}, set(), []
 
-    @action(description="Mark selected as active")
+    @action(description=_("Mark selected as active"))
     def mark_active(self, request: HttpRequest, queryset: QuerySet) -> None:
         changed = queryset.update(
             status=CampaignStatus.ACTIVE, updated_at=timezone.now()
         )
-        self.message_user(request, f"Active: {changed}")
+        self.message_user(request, _("Active: %(count)s") % {"count": changed})
 
-    @action(description="Mark selected as closed")
+    @action(description=_("Mark selected as closed"))
     def mark_closed(self, request: HttpRequest, queryset: QuerySet) -> None:
         changed = queryset.update(
             status=CampaignStatus.CLOSED, updated_at=timezone.now()
         )
-        self.message_user(request, f"Closed: {changed}")
+        self.message_user(request, _("Closed: %(count)s") % {"count": changed})

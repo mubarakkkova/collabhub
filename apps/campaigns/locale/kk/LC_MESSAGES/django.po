@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 16:18+0500\n"
+"POT-Creation-Date: 2026-12-03 17:46+0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -18,97 +18,162 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n!=1);\n"
 
+#: apps/campaigns/admin.py:104
+msgid "Days left"
+msgstr "Қалған күндер"
+
+#: apps/campaigns/admin.py:108
+msgid "Running"
+msgstr "Жүріп жатыр"
+
+#: apps/campaigns/admin.py:112
+msgid "Deleted"
+msgstr "Жойылған"
+
+#: apps/campaigns/admin.py:130
+msgid "Mark selected as active"
+msgstr "Таңдалғандарды белсенді ету"
+
+#: apps/campaigns/admin.py:135
+#, python-format
+msgid "Active: %(count)s"
+msgstr "Белсендірілді: %(count)s"
+
+#: apps/campaigns/admin.py:137
+msgid "Mark selected as closed"
+msgstr "Таңдалғандарды жабу"
+
+#: apps/campaigns/admin.py:142
+#, python-format
+msgid "Closed: %(count)s"
+msgstr "Жабылды: %(count)s"
+
+#: apps/campaigns/apps.py:8
+msgid "Campaigns"
+msgstr "Науқандар"
+
+#: apps/campaigns/models.py:29
 msgid "Instagram"
 msgstr "Instagram"
 
+#: apps/campaigns/models.py:30
 msgid "Tiktok"
 msgstr "TikTok"
 
+#: apps/campaigns/models.py:31
 msgid "Youtube"
 msgstr "YouTube"
 
+#: apps/campaigns/models.py:32
 msgid "Telegram"
 msgstr "Telegram"
 
+#: apps/campaigns/models.py:38
 msgid "Draft"
 msgstr "Жоба"
 
+#: apps/campaigns/models.py:39
 msgid "Active"
 msgstr "Белсенді"
 
+#: apps/campaigns/models.py:40
 msgid "Closed"
 msgstr "Жабық"
 
+#: apps/campaigns/models.py:57
 msgid "business"
 msgstr "бизнес"
 
+#: apps/campaigns/models.py:63
 msgid "niche"
 msgstr "ниша"
 
+#: apps/campaigns/models.py:67
 msgid "title"
 msgstr "атауы"
 
+#: apps/campaigns/models.py:72
 msgid "description"
 msgstr "сипаттамасы"
 
+#: apps/campaigns/models.py:78
 msgid "platform"
 msgstr "алаң"
 
+#: apps/campaigns/models.py:83
 msgid "budget"
 msgstr "бюджет"
 
+#: apps/campaigns/models.py:84
 msgid "Total budget of the campaign, KZT"
 msgstr "Науқанның жалпы бюджеті, теңге"
 
+#: apps/campaigns/models.py:87
 msgid "start date"
 msgstr "басталу күні"
 
+#: apps/campaigns/models.py:88
 msgid "First day of the campaign"
 msgstr "Науқанның бірінші күні"
 
+#: apps/campaigns/models.py:91
 msgid "end date"
 msgstr "аяқталу күні"
 
+#: apps/campaigns/models.py:92
 msgid "Last day of the campaign"
 msgstr "Науқанның соңғы күні"
 
+#: apps/campaigns/models.py:99
 msgid "status"
 msgstr "мәртебесі"
 
+#: apps/campaigns/models.py:105
 msgid "campaign"
 msgstr "науқан"
 
+#: apps/campaigns/models.py:106
 msgid "campaigns"
 msgstr "науқандар"
 
+#: apps/campaigns/models.py:155
 msgid "Only a draft campaign can be activated."
 msgstr "Тек жоба күйіндегі науқанды іске қосуға болады."
 
+#: apps/campaigns/models.py:160
 msgid "The end date of the campaign is already in the past."
 msgstr "Науқанның аяқталу күні өтіп кеткен."
 
+#: apps/campaigns/models.py:170
 msgid "The campaign is already closed."
 msgstr "Науқан әлдеқашан жабылған."
 
+#: apps/campaigns/permissions.py:16
 msgid "Only the owner of the campaign can do this."
 msgstr "Мұны тек науқан иесі жасай алады."
 
+#: apps/campaigns/permissions.py:36
 msgid "A closed campaign cannot be changed."
 msgstr "Жабық науқанды өзгертуге болмайды."
 
+#: apps/campaigns/permissions.py:53
 msgid "This campaign is not published yet."
 msgstr "Бұл науқан әлі жарияланбаған."
 
+#: apps/campaigns/serializers.py:96
 msgid "Budget must be greater than zero."
 msgstr "Бюджет нөлден үлкен болуы керек."
 
+#: apps/campaigns/serializers.py:111
 msgid "End date cannot be earlier than start date."
 msgstr "Аяқталу күні басталу күнінен ерте бола алмайды."
 
+#: apps/campaigns/tasks.py:17
 #, python-brace-format
 msgid "New campaign in your niche: {title}"
 msgstr "Сіздің нишада жаңа науқан: {title}"
 
+#: apps/campaigns/tasks.py:19
 #, python-brace-format
 msgid ""
 "{company} is looking for bloggers in {niche} on {platform}.\n"

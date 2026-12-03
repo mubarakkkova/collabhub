@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 16:18+0500\n"
+"POT-Creation-Date: 2026-12-03 17:46+0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -18,97 +18,162 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=4; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : n%10==0 || (n%10>=5 && n%10<=9) || (n%100>=11 && n%100<=14)? 2 : 3);\n"
 
+#: apps/campaigns/admin.py:104
+msgid "Days left"
+msgstr "Осталось дней"
+
+#: apps/campaigns/admin.py:108
+msgid "Running"
+msgstr "Идёт"
+
+#: apps/campaigns/admin.py:112
+msgid "Deleted"
+msgstr "Удалена"
+
+#: apps/campaigns/admin.py:130
+msgid "Mark selected as active"
+msgstr "Сделать выбранные активными"
+
+#: apps/campaigns/admin.py:135
+#, python-format
+msgid "Active: %(count)s"
+msgstr "Активировано: %(count)s"
+
+#: apps/campaigns/admin.py:137
+msgid "Mark selected as closed"
+msgstr "Закрыть выбранные"
+
+#: apps/campaigns/admin.py:142
+#, python-format
+msgid "Closed: %(count)s"
+msgstr "Закрыто: %(count)s"
+
+#: apps/campaigns/apps.py:8
+msgid "Campaigns"
+msgstr "Кампании"
+
+#: apps/campaigns/models.py:29
 msgid "Instagram"
 msgstr "Instagram"
 
+#: apps/campaigns/models.py:30
 msgid "Tiktok"
 msgstr "TikTok"
 
+#: apps/campaigns/models.py:31
 msgid "Youtube"
 msgstr "YouTube"
 
+#: apps/campaigns/models.py:32
 msgid "Telegram"
 msgstr "Telegram"
 
+#: apps/campaigns/models.py:38
 msgid "Draft"
 msgstr "Черновик"
 
+#: apps/campaigns/models.py:39
 msgid "Active"
 msgstr "Активна"
 
+#: apps/campaigns/models.py:40
 msgid "Closed"
 msgstr "Закрыта"
 
+#: apps/campaigns/models.py:57
 msgid "business"
 msgstr "бизнес"
 
+#: apps/campaigns/models.py:63
 msgid "niche"
 msgstr "ниша"
 
+#: apps/campaigns/models.py:67
 msgid "title"
 msgstr "название"
 
+#: apps/campaigns/models.py:72
 msgid "description"
 msgstr "описание"
 
+#: apps/campaigns/models.py:78
 msgid "platform"
 msgstr "площадка"
 
+#: apps/campaigns/models.py:83
 msgid "budget"
 msgstr "бюджет"
 
+#: apps/campaigns/models.py:84
 msgid "Total budget of the campaign, KZT"
 msgstr "Общий бюджет кампании, тенге"
 
+#: apps/campaigns/models.py:87
 msgid "start date"
 msgstr "дата начала"
 
+#: apps/campaigns/models.py:88
 msgid "First day of the campaign"
 msgstr "Первый день кампании"
 
+#: apps/campaigns/models.py:91
 msgid "end date"
 msgstr "дата окончания"
 
+#: apps/campaigns/models.py:92
 msgid "Last day of the campaign"
 msgstr "Последний день кампании"
 
+#: apps/campaigns/models.py:99
 msgid "status"
 msgstr "статус"
 
+#: apps/campaigns/models.py:105
 msgid "campaign"
 msgstr "кампания"
 
+#: apps/campaigns/models.py:106
 msgid "campaigns"
 msgstr "кампании"
 
+#: apps/campaigns/models.py:155
 msgid "Only a draft campaign can be activated."
 msgstr "Активировать можно только кампанию в статусе черновика."
 
+#: apps/campaigns/models.py:160
 msgid "The end date of the campaign is already in the past."
 msgstr "Дата окончания кампании уже прошла."
 
+#: apps/campaigns/models.py:170
 msgid "The campaign is already closed."
 msgstr "Кампания уже закрыта."
 
+#: apps/campaigns/permissions.py:16
 msgid "Only the owner of the campaign can do this."
 msgstr "Это может сделать только владелец кампании."
 
+#: apps/campaigns/permissions.py:36
 msgid "A closed campaign cannot be changed."
 msgstr "Закрытую кампанию нельзя изменить."
 
+#: apps/campaigns/permissions.py:53
 msgid "This campaign is not published yet."
 msgstr "Эта кампания ещё не опубликована."
 
+#: apps/campaigns/serializers.py:96
 msgid "Budget must be greater than zero."
 msgstr "Бюджет должен быть больше нуля."
 
+#: apps/campaigns/serializers.py:111
 msgid "End date cannot be earlier than start date."
 msgstr "Дата окончания не может быть раньше даты начала."
 
+#: apps/campaigns/tasks.py:17
 #, python-brace-format
 msgid "New campaign in your niche: {title}"
 msgstr "Новая кампания в вашей нише: {title}"
 
+#: apps/campaigns/tasks.py:19
 #, python-brace-format
 msgid ""
 "{company} is looking for bloggers in {niche} on {platform}.\n"

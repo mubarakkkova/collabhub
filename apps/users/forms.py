@@ -3,6 +3,7 @@
 from django.contrib.auth.forms import BaseUserCreationForm, UserChangeForm
 from django.core.exceptions import ValidationError
 from django.forms import ModelForm, TextInput
+from django.utils.translation import gettext_lazy as _
 
 from apps.users.models import CustomUser, Niche
 
@@ -48,5 +49,5 @@ class NicheAdminForm(ModelForm):
 
         name: str = self.cleaned_data["name"]
         if len(name) < self.MIN_NAME_LEN:
-            raise ValidationError("The niche name is too short")
+            raise ValidationError(_("The niche name is too short"))
         return name.capitalize()

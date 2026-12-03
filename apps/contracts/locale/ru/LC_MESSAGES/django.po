@@ -2,12 +2,12 @@
 # Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
 # This file is distributed under the same license as the PACKAGE package.
 # CollabHub team, 2026.
-# 
+#
 msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 15:00+0500\n"
+"POT-Creation-Date: 2026-12-03 17:46+0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -15,204 +15,271 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=4; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
-"n%10<=4 && (n%100<12 || n%100>14) ? 1 : n%10==0 || (n%10>=5 && n%10<=9) || "
-"(n%100>=11 && n%100<=14)? 2 : 3);\n"
+"Plural-Forms: nplurals=4; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : n%10==0 || (n%10>=5 && n%10<=9) || (n%100>=11 && n%100<=14)? 2 : 3);\n"
 
+#: apps/contracts/admin.py:51
 msgid "Search by contract ID or collaboration ID"
 msgstr "Поиск по ID контракта или ID заявки"
 
+#: apps/contracts/admin.py:66 apps/contracts/admin.py:166
 msgid "General information"
 msgstr "Общая информация"
 
+#: apps/contracts/admin.py:76
 msgid "Financial details"
 msgstr "Финансовые данные"
 
+#: apps/contracts/admin.py:85
 msgid "Cancellation"
 msgstr "Отмена"
 
+#: apps/contracts/admin.py:96 apps/contracts/admin.py:186
 msgid "Date and time information"
 msgstr "Дата и время"
 
+#: apps/contracts/admin.py:124
 msgid "Items qty"
 msgstr "Кол-во единиц"
 
+#: apps/contracts/admin.py:128
 msgid "Computed total"
 msgstr "Расчётная сумма"
 
+#: apps/contracts/admin.py:152
 msgid "Search by item ID or contract ID"
 msgstr "Поиск по ID пункта или ID контракта"
 
+#: apps/contracts/admin.py:176
 msgid "Pricing"
 msgstr "Цены"
 
+#: apps/contracts/admin.py:198
 msgid "Subtotal"
 msgstr "Сумма по пункту"
 
+#: apps/contracts/apps.py:8
+msgid "Contracts"
+msgstr "Контракты"
+
+#: apps/contracts/models.py:34
 msgid "Draft"
 msgstr "Черновик"
 
+#: apps/contracts/models.py:35
 msgid "Agreed"
 msgstr "Согласован"
 
+#: apps/contracts/models.py:36
 msgid "In Progress"
 msgstr "В работе"
 
+#: apps/contracts/models.py:37
 msgid "Completed"
 msgstr "Завершён"
 
+#: apps/contracts/models.py:38
 msgid "Cancelled"
 msgstr "Отменён"
 
+#: apps/contracts/models.py:42
 msgid "Post"
 msgstr "Пост"
 
+#: apps/contracts/models.py:43
 msgid "Reels"
 msgstr "Reels"
 
+#: apps/contracts/models.py:44
 msgid "Story"
 msgstr "Сторис"
 
+#: apps/contracts/models.py:70
 msgid "collaboration"
 msgstr "заявка"
 
+#: apps/contracts/models.py:76
 msgid "total amount"
 msgstr "общая сумма"
 
+#: apps/contracts/models.py:77
 msgid "Total contract amount in KZT."
 msgstr "Общая сумма контракта в тенге."
 
+#: apps/contracts/models.py:80
 msgid "deadline"
 msgstr "дедлайн"
 
+#: apps/contracts/models.py:81
 msgid "Date by which all deliverables must be submitted."
 msgstr "Дата, до которой нужно сдать все публикации."
 
+#: apps/contracts/models.py:88
 msgid "status"
 msgstr "статус"
 
+#: apps/contracts/models.py:93
 msgid "cancel reason"
 msgstr "причина отмены"
 
+#: apps/contracts/models.py:94
 msgid "Why the contract was cancelled."
 msgstr "Почему контракт был отменён."
 
+#: apps/contracts/models.py:102
 msgid "cancelled by"
 msgstr "кто отменил"
 
+#: apps/contracts/models.py:107
 msgid "cancelled at"
 msgstr "когда отменён"
 
+#: apps/contracts/models.py:117 apps/contracts/models.py:195
 msgid "contract"
 msgstr "контракт"
 
+#: apps/contracts/models.py:118
 msgid "contracts"
 msgstr "контракты"
 
+#: apps/contracts/models.py:139
 #, python-format
 msgid "Contract #%(id)s — %(status)s"
 msgstr "Контракт №%(id)s — %(status)s"
 
+#: apps/contracts/models.py:200
 msgid "content type"
 msgstr "тип контента"
 
+#: apps/contracts/models.py:201
 msgid "What the blogger delivers: post, story or reels."
 msgstr "Что сдаёт блогер: пост, сторис или reels."
 
+#: apps/contracts/models.py:205
 msgid "quantity"
 msgstr "количество"
 
+#: apps/contracts/models.py:206
 msgid "How many pieces of this content type."
 msgstr "Сколько единиц этого типа контента."
 
+#: apps/contracts/models.py:212
 msgid "price"
 msgstr "цена"
 
+#: apps/contracts/models.py:213
 msgid "Price per piece in KZT."
 msgstr "Цена за единицу в тенге."
 
+#: apps/contracts/models.py:221
 msgid "contract item"
 msgstr "пункт контракта"
 
+#: apps/contracts/models.py:222
 msgid "contract items"
 msgstr "пункты контракта"
 
+#: apps/contracts/permissions.py:32
 msgid "You are not a participant of this contract."
 msgstr "Вы не участник этого контракта."
 
+#: apps/contracts/permissions.py:53
 msgid "Only the business of this contract can do this."
 msgstr "Это может сделать только бизнес этого контракта."
 
+#: apps/contracts/permissions.py:72
 msgid "Only the blogger of this contract can do this."
 msgstr "Это может сделать только блогер этого контракта."
 
+#: apps/contracts/permissions.py:91
 msgid "Only a contract with the status 'draft' can be changed."
 msgstr "Изменить можно только контракт со статусом «черновик»."
 
+#: apps/contracts/serializers.py:72
 msgid "The quantity must be at least 1."
 msgstr "Количество должно быть не меньше 1."
 
+#: apps/contracts/serializers.py:78
 msgid "The price cannot be negative."
 msgstr "Цена не может быть отрицательной."
 
+#: apps/contracts/serializers.py:89 apps/contracts/views.py:472
+#: apps/contracts/views.py:504
 msgid "This contract already has an item with this content type."
 msgstr "В этом контракте уже есть пункт с таким типом контента."
 
+#: apps/contracts/serializers.py:152
 msgid "The deadline cannot be in the past."
 msgstr "Дедлайн не может быть в прошлом."
 
+#: apps/contracts/serializers.py:180
 msgid "You can create a contract only for your own campaign."
 msgstr "Создать контракт можно только для своей кампании."
 
+#: apps/contracts/serializers.py:184
 msgid "A contract can be created only for an accepted application."
 msgstr "Контракт можно создать только для принятой заявки."
 
+#: apps/contracts/serializers.py:193 apps/contracts/views.py:254
 msgid "This application already has a contract."
 msgstr "По этой заявке уже есть контракт."
 
+#: apps/contracts/tasks.py:73
 #, python-format
 msgid "Contract #%(id)s for \"%(title)s\": %(status)s"
 msgstr "Контракт №%(id)s по «%(title)s»: %(status)s"
 
+#: apps/contracts/tasks.py:79
 #, python-format
 msgid ""
 "The status of contract #%(id)s has changed to %(status)s. Deadline: "
 "%(deadline)s."
-msgstr "Статус контракта №%(id)s изменился на «%(status)s». Дедлайн: %(deadline)s."
+msgstr ""
+"Статус контракта №%(id)s изменился на «%(status)s». Дедлайн: %(deadline)s."
 
+#: apps/contracts/tasks.py:87
 #, python-format
 msgid "Reason: %(reason)s"
 msgstr "Причина: %(reason)s"
 
+#: apps/contracts/tasks.py:131
 #, python-format
 msgid "Deadline of contract #%(id)s is in %(days)s days"
 msgstr "До дедлайна контракта №%(id)s осталось %(days)s дн."
 
+#: apps/contracts/tasks.py:136
 #, python-format
 msgid "Please submit all posts for \"%(title)s\" by %(deadline)s."
 msgstr "Пожалуйста, сдайте все публикации по «%(title)s» до %(deadline)s."
 
+#: apps/contracts/tasks.py:152
 #, python-format
 msgid "Contract #%(id)s is overdue"
 msgstr "Контракт №%(id)s просрочен"
 
+#: apps/contracts/tasks.py:154
 #, python-format
 msgid ""
 "The deadline of the contract for \"%(title)s\" was %(deadline)s, but the "
 "contract is still in progress."
-msgstr "Дедлайн контракта по «%(title)s» был %(deadline)s, но контракт всё ещё в работе."
+msgstr ""
+"Дедлайн контракта по «%(title)s» был %(deadline)s, но контракт всё ещё в "
+"работе."
 
+#: apps/contracts/views.py:203
 #, python-format
 msgid "The contract cannot go from '%(old)s' to '%(new)s'."
 msgstr "Контракт нельзя перевести из «%(old)s» в «%(new)s»."
 
+#: apps/contracts/views.py:323
 msgid "The contract can be completed only when all posts are approved."
 msgstr "Контракт можно завершить, только когда все публикации приняты."
 
+#: apps/contracts/views.py:406
 #, python-format
 msgid "Contract with ID %(pk)s was not found."
 msgstr "Контракт с ID %(pk)s не найден."
 
+#: apps/contracts/views.py:416
 #, python-format
 msgid "Contract item with ID %(pk)s was not found."
 msgstr "Пункт контракта с ID %(pk)s не найден."

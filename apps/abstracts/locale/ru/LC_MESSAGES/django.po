@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-25 16:13+0500\n"
+"POT-Creation-Date: 2026-12-03 17:46+0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -18,17 +18,17 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=4; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : n%10==0 || (n%10>=5 && n%10<=9) || (n%100>=11 && n%100<=14)? 2 : 3);\n"
 
-#: apps/abstracts/decorators.py:82
+#: apps/abstracts/decorators.py:79
 #, python-format
 msgid "%(entity)s ID must be a number."
 msgstr "%(entity)s: ID должен быть числом."
 
-#: apps/abstracts/decorators.py:93
+#: apps/abstracts/decorators.py:90
 #, python-format
 msgid "%(entity)s with ID %(pk)s was not found."
 msgstr "%(entity)s: объект с ID %(pk)s не найден."
 
-#: apps/abstracts/ratelimit.py:83
+#: apps/abstracts/ratelimit.py:76
 #, python-format
-msgid "Too many requests. Try again in %(seconds)s seconds."
-msgstr "Слишком много запросов. Попробуйте через %(seconds)s сек."
+msgid "Too many requests. Try again in %(seconds)s seconds"
+msgstr "Слишком много запросов. Попробуйте снова через %(seconds)s сек."

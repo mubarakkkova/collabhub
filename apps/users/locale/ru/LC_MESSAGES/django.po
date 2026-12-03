@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-25 16:13+0500\n"
+"POT-Creation-Date: 2026-12-03 17:46+0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,6 +17,34 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=4; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : n%10==0 || (n%10>=5 && n%10<=9) || (n%100>=11 && n%100<=14)? 2 : 3);\n"
+
+#: apps/users/admin.py:37
+msgid "Business profile"
+msgstr "Бизнес-профиль"
+
+#: apps/users/admin.py:52
+msgid "Blogger profile"
+msgstr "Профиль блогера"
+
+#: apps/users/admin.py:193 apps/users/admin.py:295
+msgid "Status"
+msgstr "Статус"
+
+#: apps/users/admin.py:290
+msgid "Bloggers"
+msgstr "Блогеры"
+
+#: apps/users/admin.py:462
+msgid "Followers"
+msgstr "Подписчики"
+
+#: apps/users/apps.py:8
+msgid "Users"
+msgstr "Пользователи"
+
+#: apps/users/forms.py:52
+msgid "The niche name is too short"
+msgstr "Название ниши слишком короткое"
 
 #: apps/users/models.py:38
 msgid "Business"
@@ -303,17 +331,17 @@ msgstr "У вас уже есть профиль блогера."
 msgid "price_min must not be bigger than price_max."
 msgstr "price_min не может быть больше price_max."
 
-#: apps/users/tasks.py:31
+#: apps/users/tasks.py:30
 msgid "CollabHub: confirm your email"
 msgstr "CollabHub: подтвердите почту"
 
-#: apps/users/tasks.py:33
-msgid "CollabHub: password reset"
+#: apps/users/tasks.py:32
+msgid "CollabHub password reset"
 msgstr "CollabHub: сброс пароля"
 
-#: apps/users/tasks.py:35
+#: apps/users/tasks.py:34
 #, python-format
-msgid "Hello, %(name)s! Your code: %(code)s. It works %(minutes)s minutes."
+msgid "Hello, %(name)s! Your code : %(code)s. It works %(minutes)s minutes."
 msgstr ""
 "Здравствуйте, %(name)s! Ваш код: %(code)s. Он действует %(minutes)s минут."
 

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 16:22+0500\n"
+"POT-Creation-Date: 2026-12-03 17:46+0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,185 +17,182 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n!=1);\n"
 
-#: admin.py:77
+#: apps/collaborations/admin.py:77
 msgid "Application"
 msgstr "Өтінім"
 
-#: admin.py:80
+#: apps/collaborations/admin.py:80
 msgid "Conditions"
 msgstr "Шарттар"
 
-#: admin.py:82
+#: apps/collaborations/admin.py:82
 msgid "Dates"
 msgstr "Күндер"
 
-#: admin.py:90
+#: apps/collaborations/admin.py:90
 msgid "Deleted"
 msgstr "Жойылған"
 
-#: admin.py:118
+#: apps/collaborations/admin.py:118
 msgid "Mark selected as accepted"
 msgstr "Таңдалғандарды қабылданды деп белгілеу"
 
-#: admin.py:121
+#: apps/collaborations/admin.py:121
 #, python-format
 msgid "Accepted: %(count)d"
 msgstr "Қабылданды: %(count)d"
 
-#: admin.py:123
+#: apps/collaborations/admin.py:123
 msgid "Mark selected as rejected"
 msgstr "Таңдалғандарды қабылданбады деп белгілеу"
 
-#: admin.py:126
+#: apps/collaborations/admin.py:126
 #, python-format
 msgid "Rejected: %(count)d"
 msgstr "Қабылданбады: %(count)d"
 
-#: apps.py:8
+#: apps/collaborations/apps.py:8
 msgid "Collaborations"
 msgstr "Өтінімдер"
 
-#: models.py:26
+#: apps/collaborations/models.py:26
 msgid "Sent"
 msgstr "Жіберілді"
 
-#: models.py:27
+#: apps/collaborations/models.py:27
 msgid "Accepted"
 msgstr "Қабылданды"
 
-#: models.py:28
+#: apps/collaborations/models.py:28
 msgid "Rejected"
 msgstr "Қабылданбады"
 
-#: models.py:29
+#: apps/collaborations/models.py:29
 msgid "Withdrawn"
 msgstr "Кері қайтарылды"
 
-#: models.py:30
+#: apps/collaborations/models.py:30
 msgid "Expired"
 msgstr "Мерзімі өтті"
 
-#: models.py:44
+#: apps/collaborations/models.py:44
 msgid "campaign"
 msgstr "науқан"
 
-#: models.py:52
+#: apps/collaborations/models.py:52
 msgid "blogger"
 msgstr "блогер"
 
-#: models.py:58
+#: apps/collaborations/models.py:58
 msgid "message"
 msgstr "хабарлама"
 
-#: models.py:59
+#: apps/collaborations/models.py:59
 msgid "Message from the blogger to the business"
 msgstr "Блогерден бизнеске хабарлама"
 
-#: models.py:64
+#: apps/collaborations/models.py:64
 msgid "offered price"
 msgstr "ұсынылған баға"
 
-#: models.py:65
+#: apps/collaborations/models.py:65
 msgid "Price offered by the blogger, KZT"
 msgstr "Блогер ұсынған баға, KZT(теңге)"
 
-#: models.py:71
+#: apps/collaborations/models.py:71
 msgid "status"
 msgstr "статус"
 
-#: models.py:77 models.py:123
+#: apps/collaborations/models.py:77 apps/collaborations/models.py:123
 msgid "collaboration"
 msgstr "өтінім"
 
-#: models.py:78
+#: apps/collaborations/models.py:78
 msgid "collaborations"
 msgstr "өтінімдер"
 
-#: models.py:130
+#: apps/collaborations/models.py:130
 msgid "old status"
 msgstr "бұрынғы статус"
 
-#: models.py:135
+#: apps/collaborations/models.py:135
 msgid "new status"
 msgstr "жаңа статус"
 
-#: models.py:140
+#: apps/collaborations/models.py:140
 msgid "comment"
 msgstr "пікір"
 
-#: models.py:146
+#: apps/collaborations/models.py:146
 msgid "status change"
 msgstr "статустың өзгеруі"
 
-#: models.py:147
+#: apps/collaborations/models.py:147
 msgid "status history"
 msgstr "статустар тарихы"
 
-#: permissions.py:24
+#: apps/collaborations/permissions.py:24
 msgid "You are not a participant of this collaboration."
 msgstr "Сіз бұл өтінімнің қатысушысы емессіз."
 
-#: permissions.py:43
+#: apps/collaborations/permissions.py:43
 msgid "Only the author of the application can do this."
 msgstr "Мұны тек өтінім авторы жасай алады."
 
-#: permissions.py:63
+#: apps/collaborations/permissions.py:63
 msgid "Only the owner of the campaign can do this."
 msgstr "Мұны тек науқан иесі жасай алады."
 
-#: permissions.py:83
+#: apps/collaborations/permissions.py:83
 msgid "Only an application with the status 'sent' can be changed."
 msgstr "Тек «Жіберілді» мәртебесіндегі өтінімді өзгертуге болады."
 
-#: permissions.py:102
+#: apps/collaborations/permissions.py:102
 msgid "Only an administrator can change the status history."
 msgstr "Мәртебелер тарихын тек әкімші өзгерте алады."
 
-#: serializers.py:77
+#: apps/collaborations/serializers.py:77
 msgid "You can apply only to an active campaign."
 msgstr "Өтінімді тек белсенді науқанға беруге болады."
 
-#: serializers.py:83 serializers.py:111
+#: apps/collaborations/serializers.py:83
+#: apps/collaborations/serializers.py:111
 msgid "The price cannot be negative."
 msgstr "Баға теріс бола алмайды."
 
-#: serializers.py:95
+#: apps/collaborations/serializers.py:95
 msgid "You have already applied to this campaign."
 msgstr "Сіз бұл науқанға өтінім беріп қойғансыз."
 
-#: tasks.py:50
+#: apps/collaborations/tasks.py:50
 #, python-format
 msgid "New application to \"%(title)s\""
 msgstr "«%(title)s» науқанына жаңа өтінім"
 
-#: tasks.py:54
+#: apps/collaborations/tasks.py:54
 #, python-format
 msgid "%(blogger)s applied to your campaign with the price %(price)s KZT."
 msgstr ""
 "%(blogger)s сіздің науқаныңызға %(price)s теңге бағасымен өтінім берді."
 
-#: tasks.py:81
+#: apps/collaborations/tasks.py:81
 #, python-format
 msgid "Your application to \"%(title)s\": %(status)s"
 msgstr "«%(title)s» науқанына өтініміңіз: %(status)s"
 
-#: tasks.py:85
+#: apps/collaborations/tasks.py:85
 #, python-format
 msgid "Comment: %(comment)s"
 msgstr "Пікір: %(comment)s"
 
-#: views.py:69
-#, fuzzy
-#| msgid "Collaborations"
+#: apps/collaborations/views.py:69
 msgid "Collaboration"
-msgstr "Өтінімдер"
+msgstr "Өтінім"
 
-#: views.py:70
-#, fuzzy
-#| msgid "status history"
+#: apps/collaborations/views.py:70
 msgid "Status history"
-msgstr "статустар тарихы"
+msgstr "Статустар тарихы"
 
-#: views.py:199
+#: apps/collaborations/views.py:199
 msgid "You can delete only an application with status 'sent'."
 msgstr "Тек «Жіберілді» статусындағы өтінімді жоюға болады."
