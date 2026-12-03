@@ -3,6 +3,7 @@
 from decimal import Decimal
 from typing import Any
 
+from django.core.cache import cache
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db.models import Avg, Count, OuterRef, Q, QuerySet, Subquery, Sum
 from django.db.models.functions import Coalesce
@@ -12,6 +13,7 @@ from rest_framework.permissions import AllowAny, BasePermission
 from rest_framework.request import Request as DRFRequest
 from rest_framework.response import Response as DRFResponse
 from rest_framework.status import (
+    HTTP_200_OK,
     HTTP_201_CREATED,
     HTTP_204_NO_CONTENT,
     HTTP_409_CONFLICT,
@@ -23,6 +25,7 @@ from apps.abstracts.decorators import (
     validate_serializer_data,
 )
 from apps.abstracts.mixins import DRFResponseMixin
+from apps.abstracts.ratelimit import rate_limit
 from apps.campaigns.models import Campaign, CampaignStatus
 from apps.campaigns.permissions import (
     CampaignIsEditable,
@@ -36,6 +39,12 @@ from apps.campaigns.serializers import (
     CampaignStatsSerializer,
     CampaignWriteSerializer,
     RecommendedBloggerSerializer,
+)
+from apps.campaigns.services import (
+    CACHE_TIMEOUT,
+    build_active_list_key,
+    build_stats_key,
+    invalidate_campaign_cache,
 )
 from apps.collaborations.models import CollaborationStatus
 from apps.contracts.models import Contract
@@ -126,19 +135,36 @@ class CampaignViewSet(DRFResponseMixin, ViewSet):
             ordering = DEFAULT_ORDERING
         return queryset.order_by(ordering)
 
+    @rate_limit(scope="user_or_ip", limit=60, period="minute")
     def list(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
-        """The campaign list."""
+        """The campaign list. For guests and bloggers it comes from Redis."""
+        user: Any = request.user
+        is_owner_view: bool = user.is_authenticated and user.is_business
+        cache_key: str = build_active_list_key(
+            page=request.query_params.get("page", "1"),
+            niche=request.query_params.get("niche", EMPTY),
+            platform=request.query_params.get("platform", EMPTY),
+            ordering=request.query_params.get("ordering", DEFAULT_ORDERING),
+        )
+        if not is_owner_view:
+            cached: Any = cache.get(cache_key)
+            if cached is not None:
+                return DRFResponse(data=cached, status=HTTP_200_OK)
+
         queryset: QuerySet = self.apply_filters(
             self.get_visible_campaigns(request),
             request,
         )
-        return self.get_drf_response(
+        response: DRFResponse = self.get_drf_response(
             request=request,
             data=queryset,
             serializer_class=CampaignListSerializer,
             many=True,
             paginator=self.get_paginator(),
         )
+        if not is_owner_view:
+            cache.set(cache_key, response.data, CACHE_TIMEOUT)
+        return response
 
     @find_queryset_object_by_query_pk(
         queryset=Campaign.objects.alive(),
@@ -154,10 +180,12 @@ class CampaignViewSet(DRFResponseMixin, ViewSet):
             serializer_class=CampaignDetailSerializer,
         )
 
+    @rate_limit(scope="user", limit=10, period="minute")
     @validate_serializer_data(serializer_class=CampaignWriteSerializer)
     def create(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
         """Create a campaign. The owner comes from the token, not from the body."""
         campaign: Campaign = kwargs["serializer"].save(business=request.user)
+        invalidate_campaign_cache()
         return self.get_drf_response(
             request=request,
             data=campaign,
@@ -182,6 +210,7 @@ class CampaignViewSet(DRFResponseMixin, ViewSet):
     ) -> DRFResponse:
         """Write the validated body into the campaign found before."""
         campaign: Campaign = kwargs["serializer"].save()
+        invalidate_campaign_cache(campaign.pk)
         return self.get_drf_response(
             request=request,
             data=campaign,
@@ -197,6 +226,7 @@ class CampaignViewSet(DRFResponseMixin, ViewSet):
         campaign: Campaign = kwargs["object"]
         self.check_object_permissions(request, campaign)
         campaign.delete()
+        invalidate_campaign_cache(campaign.pk)
         return DRFResponse(status=HTTP_204_NO_CONTENT)
 
     @action(methods=("GET",), detail=False, url_path="my", url_name="my")
@@ -232,6 +262,7 @@ class CampaignViewSet(DRFResponseMixin, ViewSet):
                 data={"detail": error.messages[0]},
                 status=HTTP_409_CONFLICT,
             )
+        invalidate_campaign_cache(campaign.pk)
         return self.get_drf_response(
             request=request,
             data=campaign,
@@ -254,6 +285,7 @@ class CampaignViewSet(DRFResponseMixin, ViewSet):
                 data={"detail": error.messages[0]},
                 status=HTTP_409_CONFLICT,
             )
+        invalidate_campaign_cache(campaign.pk)
         return self.get_drf_response(
             request=request,
             data=campaign,
@@ -270,6 +302,11 @@ class CampaignViewSet(DRFResponseMixin, ViewSet):
         campaign: Campaign = kwargs["object"]
         self.check_object_permissions(request, campaign)
 
+        cache_key: str = build_stats_key(campaign.pk)
+        cached: Any = cache.get(cache_key)
+        if cached is not None:
+            return DRFResponse(data=cached, status=HTTP_200_OK)
+
         applications: QuerySet = campaign.collaborations.filter(
             deleted_at__isnull=True
         )
@@ -283,11 +320,13 @@ class CampaignViewSet(DRFResponseMixin, ViewSet):
         data["total"] = sum(counts.values())
         data["average_offer"] = summary["average_offer"] or Decimal("0.00")
 
-        return self.get_drf_response(
+        response: DRFResponse = self.get_drf_response(
             request=request,
             data=data,
             serializer_class=CampaignStatsSerializer,
         )
+        cache.set(cache_key, response.data, CACHE_TIMEOUT)
+        return response
 
     @action(
         methods=("GET",),
@@ -295,6 +334,7 @@ class CampaignViewSet(DRFResponseMixin, ViewSet):
         url_path="recommended-bloggers",
         url_name="recommended-bloggers",
     )
+    @rate_limit(scope="user", limit=20, period="minute")
     @find_queryset_object_by_query_pk(
         queryset=Campaign.objects.alive(),
         entity_name="Campaign",
@@ -347,6 +387,7 @@ class CampaignViewSet(DRFResponseMixin, ViewSet):
     @action(
         methods=("GET",), detail=True, url_path="analytics", url_name="analytics"
     )
+    @rate_limit(scope="user", limit=20, period="minute")
     @find_queryset_object_by_query_pk(
         queryset=Campaign.objects.alive(),
         entity_name="Campaign",
