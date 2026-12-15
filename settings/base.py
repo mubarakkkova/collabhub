@@ -28,6 +28,7 @@ DJANGO_AND_THIRD_PARTY_APPS = [
     "django.contrib.staticfiles",
     "rest_framework",
     "rest_framework_simplejwt",
+    "drf_spectacular",
 ]
 PROJECT_APPS = [
     "apps.abstracts.apps.AbstractsConfig",
