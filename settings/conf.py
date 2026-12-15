@@ -19,14 +19,14 @@ REST_FRAMEWORK = {
     "DEFAULT_PERMISSION_CLASSES": ("rest_framework.permissions.IsAuthenticated",),
     "DEFAULT_PAGINATION_CLASS": "apps.abstracts.pagination.CustomPageNumberPagination",
     "PAGE_SIZE": 10,
-    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema"
+    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
 }
 
-# ---------DRF SPECTACULAR (Swagger) -----------
+# --------- DRF SPECTACULAR (Swagger) -----------
 
 SPECTACULAR_SETTINGS = {
     "TITLE": "CollabHub API",
-    "DESCRIPTION": "Business find bloggers, agree on contracts and track posts.",
+    "DESCRIPTION": "Businessуы find bloggers, agree on contracts and track posts.",
     "VERSION": "1.0.0",
     "SERVE_INCLUDE_SCHEMA": False,
 }
