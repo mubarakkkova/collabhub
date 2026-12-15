@@ -26,7 +26,7 @@ REST_FRAMEWORK = {
 
 SPECTACULAR_SETTINGS = {
     "TITLE": "CollabHub API",
-    "DESCRIPTION": "Businessуы find bloggers, agree on contracts and track posts.",
+    "DESCRIPTION": "Businesses find bloggers, agree on contracts and track posts.",
     "VERSION": "1.0.0",
     "SERVE_INCLUDE_SCHEMA": False,
 }
