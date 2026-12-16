@@ -94,5 +94,5 @@ class Command(BaseCommand):
 
         if options["verbosity"] >= 2:
             for campaign in campaigns:
-                self.stdout.write(f"Created {campaign}:{campaign.budget}")
-        self.stdout.write(self.style.SUCCESS(f"Created{len(campaigns)} campaigns"))
+                self.stdout.write(f"Created {campaign}: {campaign.budget}")
+        self.stdout.write(self.style.SUCCESS(f"Created {len(campaigns)} campaigns"))
