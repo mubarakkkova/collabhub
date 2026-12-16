@@ -8,7 +8,6 @@ from django.db.models import Q, QuerySet
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 from rest_framework.decorators import action
-from rest_framework.pagination import PageNumberPagination
 from rest_framework.permissions import BasePermission, IsAdminUser
 from rest_framework.request import Request as DRFRequest
 from rest_framework.response import Response as DRFResponse
@@ -25,6 +24,7 @@ from apps.abstracts.decorators import (
 )
 from apps.abstracts.mixins import DRFResponseMixin
 from apps.abstracts.ratelimit import rate_limit
+from apps.abstracts.pagination import CustomPageNumberPagination
 from apps.collaborations.cache import (
     HISTORY_TIMEOUT,
     add_incoming,
@@ -85,7 +85,7 @@ def apply_filters(queryset: QuerySet, filters: dict[str, Any]) -> QuerySet:
 class CollaborationViewSet(DRFResponseMixin, ViewSet):
     """Applications of bloggers to campaigns."""
 
-    pagination_class = PageNumberPagination
+    pagination_class = CustomPageNumberPagination
 
     def get_permissions(self) -> list[BasePermission]:
         """Permissions of the standard methods. Actions set their own."""
@@ -377,7 +377,7 @@ class StatusHistorViewSet(DRFResponseMixin, ViewSet):
     """CRUD of the status history: participants read, only an admin writes."""
 
     permission_classes = (IsAdminOrParticipantReadOnly,)
-    pagination_class = PageNumberPagination
+    pagination_class = CustomPageNumberPagination
 
     def list(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
         """GET status-history: rows of my collaborations, ?collaboration=."""
