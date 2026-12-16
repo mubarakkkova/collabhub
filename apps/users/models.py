@@ -166,6 +166,9 @@ class CustomUser(AbstractBaseUser, PermissionsMixin, AbstractBaseModel):
         verbose_name = _("user")
         verbose_name_plural = _("users")
         ordering = ("-created_at",)
+        indexes = [
+            Index(fields=("role", "is_active"), name="user_role_active_idx"),
+        ]
 
     def __str__(self) -> str:
         """Return the user representation for the admin and the shell."""
@@ -294,6 +297,9 @@ class BusinessProfile(AbstractBaseModel):
         verbose_name = _("business profile")
         verbose_name_plural = _("business profiles")
         ordering = ("company_name",)
+        indexes = [
+            Index(fields=("city",), name="business_city_idx"),
+        ]
 
     def __str__(self) -> str:
         """Return the company name."""
@@ -367,6 +373,10 @@ class BloggerProfile(AbstractBaseModel):
                 condition=Q(price_per_post__gte=Decimal("0.00")),
                 name="blogger_price_per_post_non_negative",
             ),
+        ]
+        indexes = [
+            Index(fields=("city",), name="blogger_city_idx"),
+            Index(fields=("price_per_post",), name="blogger_price_idx"),
         ]
 
     def __str__(self) -> str:
