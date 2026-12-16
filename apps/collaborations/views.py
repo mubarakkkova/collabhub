@@ -23,8 +23,8 @@ from apps.abstracts.decorators import (
     validate_serializer_data,
 )
 from apps.abstracts.mixins import DRFResponseMixin
-from apps.abstracts.ratelimit import rate_limit
 from apps.abstracts.pagination import CustomPageNumberPagination
+from apps.abstracts.ratelimit import rate_limit
 from apps.collaborations.cache import (
     HISTORY_TIMEOUT,
     add_incoming,
@@ -164,7 +164,7 @@ class CollaborationViewSet(DRFResponseMixin, ViewSet):
             status_code=HTTP_201_CREATED,
         )
 
-    @find_queryset_object_by_query_pk(COLLABORATIONS, "Collaboration")
+    @find_queryset_object_by_query_pk(COLLABORATIONS, COLLABORATION_NAME)
     @validate_serializer_data(CollaborationUpdateSerializer)
     def update(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
         """PUT collaborations/<pk>: the blogger changes message and price."""
@@ -186,7 +186,7 @@ class CollaborationViewSet(DRFResponseMixin, ViewSet):
         """PATCH collaborations/<pk>: the same as PUT, fields are optional."""
         return self.update(request, *args, **kwargs)
 
-    @find_queryset_object_by_query_pk(COLLABORATIONS, "Collaboration")
+    @find_queryset_object_by_query_pk(COLLABORATIONS, COLLABORATION_NAME)
     def destroy(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
         """DELETE collaborations/<pk>: soft delete by the blogger or an admin."""
         collaboration: Collaboration = kwargs["object"]
@@ -214,7 +214,7 @@ class CollaborationViewSet(DRFResponseMixin, ViewSet):
         permission_classes=(IsCampaignOwnerOfCollaboration, CollaborationIsPending),
     )
     @rate_limit(scope="user", limit=20, period="minute")
-    @find_queryset_object_by_query_pk(COLLABORATIONS, "Collaboration")
+    @find_queryset_object_by_query_pk(COLLABORATIONS, COLLABORATION_NAME)
     @validate_serializer_data(CollaborationDecisionSerializer)
     def accept(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
         """POST collaborations/<pk>/accept: the owner of the campaign accepts."""
@@ -243,7 +243,7 @@ class CollaborationViewSet(DRFResponseMixin, ViewSet):
         permission_classes=(IsCampaignOwnerOfCollaboration, CollaborationIsPending),
     )
     @rate_limit(scope="user", limit=20, period="minute")
-    @find_queryset_object_by_query_pk(COLLABORATIONS, "Collaboration")
+    @find_queryset_object_by_query_pk(COLLABORATIONS, COLLABORATION_NAME)
     @validate_serializer_data(CollaborationRejectSerializer)
     def reject(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
         """POST collaborations/<pk>/reject: the owner rejects with a reason."""
@@ -271,17 +271,18 @@ class CollaborationViewSet(DRFResponseMixin, ViewSet):
         permission_classes=(IsCollaborationBlogger, CollaborationIsPending),
     )
     @rate_limit(scope="user", limit=20, period="minute")
-    @find_queryset_object_by_query_pk(COLLABORATIONS, "Collaboration")
+    @find_queryset_object_by_query_pk(COLLABORATIONS, COLLABORATION_NAME)
     @validate_serializer_data(CollaborationDecisionSerializer)
     def withdraw(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
         """POST collaborations/<pk>/withdraw: the blogger takes it back."""
         collaboration: Collaboration = kwargs["object"]
         self.check_object_permissions(request, collaboration)
-        self.change_status(
-            collaboration,
-            CollaborationStatus.WITHDRAWN,
-            kwargs["validated_data"].get("comment", ""),
-        )
+        with transaction.atomic():
+            self.change_status(
+                collaboration,
+                CollaborationStatus.WITHDRAWN,
+                kwargs["validated_data"].get("comment", ""),
+            )
         return self.get_drf_response(
             request=request,
             data=collaboration,
@@ -356,7 +357,7 @@ class CollaborationViewSet(DRFResponseMixin, ViewSet):
         permission_classes=(IsCollaborationParticipant,),
     )
     @rate_limit(scope="ip", limit=60, period="minute")
-    @find_queryset_object_by_query_pk(COLLABORATIONS, "Collaboration")
+    @find_queryset_object_by_query_pk(COLLABORATIONS, COLLABORATION_NAME)
     def history(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
         """GET collaborations/<pk>/history: status history, cached in Redis."""
         collaboration: Collaboration = kwargs["object"]
@@ -373,7 +374,7 @@ class CollaborationViewSet(DRFResponseMixin, ViewSet):
         return DRFResponse(data=data)
 
 
-class StatusHistorViewSet(DRFResponseMixin, ViewSet):
+class StatusHistoryViewSet(DRFResponseMixin, ViewSet):
     """CRUD of the status history: participants read, only an admin writes."""
 
     permission_classes = (IsAdminOrParticipantReadOnly,)
@@ -388,7 +389,7 @@ class StatusHistorViewSet(DRFResponseMixin, ViewSet):
                 Q(collaboration__blogger=user)
                 | Q(collaboration__campaign__business=user)
             )
-        collaboration_id: str = request.query_params.get("collaboration", "")
+        collaboration_id: str = request.query_params.get(COLLABORATION_NAME, "")
         if collaboration_id.isdigit():
             queryset = queryset.filter(collaboration_id=collaboration_id)
         return self.get_drf_response(
@@ -422,7 +423,7 @@ class StatusHistorViewSet(DRFResponseMixin, ViewSet):
             status_code=HTTP_201_CREATED,
         )
 
-    @find_queryset_object_by_query_pk(HISTORY, "Status history")
+    @find_queryset_object_by_query_pk(HISTORY, HISTORY_NAME)
     @validate_serializer_data(StatusHistorySerializer)
     def update(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
         """PUT status-history/<pk>: an admin fixes a row."""
@@ -444,7 +445,7 @@ class StatusHistorViewSet(DRFResponseMixin, ViewSet):
         """PATCH status-history/<pk>."""
         return self.update(request, *args, **kwargs)
 
-    @find_queryset_object_by_query_pk(HISTORY, "Status history")
+    @find_queryset_object_by_query_pk(HISTORY, HISTORY_NAME)
     def destroy(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
         """DELETE status-history/<pk>: soft delete by an admin."""
         row: CollaborationStatusHistory = kwargs["object"]
