@@ -34,6 +34,9 @@ class CampaignShortSerializer(ModelSerializer):
     class Meta:
         """Meta class for CampaignShortSerializer."""
 
+        model = Campaign
+        fields = ("id", "title", "platform", "status", "start_date", "end_date")
+
 
 class StatusHistorySerializer(ModelSerializer):
     """One row of the status history."""
@@ -74,12 +77,13 @@ class CollaborationListSerializer(ModelSerializer):
             "offered_price",
             "status",
             "status_display",
+            "status_changes",
             "created_at",
         )
 
 
 class CollaborationDetailSerializer(ModelSerializer):
-    """Full view of one collaboration with the campaign and the history"""
+    """Full view of one collaboration with the campaign and the history."""
 
     campaign = CampaignShortSerializer(read_only=True)
     blogger_name = CharField(source="blogger.full_name", read_only=True)
@@ -178,7 +182,7 @@ class CollaborationRejectSerializer(Serializer):
 
 
 class CollaborationFilterSerializer(Serializer):
-    """Query params of the lists: ?status=sent&campaign=3&ordering=-affered_price."""
+    """Query params of the lists: ?status=sent&campaign=3&ordering=-offered_price."""
 
     status = ChoiceField(choices=CollaborationStatus.choices, required=False)
     campaign = IntegerField(required=False, min_value=1)
