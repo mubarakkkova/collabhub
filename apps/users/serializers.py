@@ -708,19 +708,20 @@ class BloggerSearchSerializer(Serializer):
             )
         return attrs
 
-#--------- Filters for GET lists (from URL) --------------
+
+# --------- Filters for GET lists (from URL) --------------
 
 
 class CustomUserFilterSerializer(Serializer):
     """Filters of the users list: ?role=blogger&is_active=true&search=dana"""
 
-    role = ChoiceField(required = False, choices=UserRole.choices)
+    role = ChoiceField(required=False, choices=UserRole.choices)
     is_active = BooleanField(required=False, allow_null=True, default=None)
     search = CharField(required=False, max_length=100)
 
 
 class BusinessProfileFilterSerializer(Serializer):
-    """Filters of the business profiles list: /city=Almaty&search=coffee"""
+    """Filters of the business profiles list: ?city=Almaty&search=coffee"""
 
     city = CharField(required=False, max_length=BusinessProfile.CITY_MAX_LEN)
     search = CharField(required=False, max_length=100)
