@@ -9,7 +9,10 @@ from rest_framework.status import HTTP_429_TOO_MANY_REQUESTS
 
 KEY_PREFIX = "ratelimit"
 SCOPES = ("user", "ip", "user_or_ip")
-PERIODS = {"second": 1 , "minute": 60,}
+PERIODS = {
+    "second": 1,
+    "minute": 60,
+}
 
 
 def get_client_ip(request: DRFRequest) -> str:
@@ -18,6 +21,7 @@ def get_client_ip(request: DRFRequest) -> str:
     if forwarded_for:
         return forwarded_for.split(",")[0].strip()
     return request.META.get("REMOTE_ADDR", "")
+
 
 def get_client_id(request: DRFRequest, scope: str) -> str:
     """Return who the client is for this scope: a user id or IP"""
@@ -31,9 +35,10 @@ def get_client_id(request: DRFRequest, scope: str) -> str:
 
     return get_client_ip(request)
 
+
 def rate_limit(scope: str, limit: int, period: str) -> Callable:
     """ratelimiter - Allow `limit` requests per `period` for one client,
-      if requests many, then response with 429 code"""
+    if requests many, then response with 429 code"""
     if scope not in SCOPES:
         raise ValueError(f"Unknown scope '{scope}'. Use one of: {SCOPES}")
     if period not in PERIODS:
@@ -70,7 +75,7 @@ def rate_limit(scope: str, limit: int, period: str) -> Callable:
                         "detail": _(
                             "Too many requests. Try again in %(seconds)s seconds"
                         )
-                        %{"seconds": retry_after},
+                        % {"seconds": retry_after},
                         "retry_after": retry_after,
                     },
                     status=HTTP_429_TOO_MANY_REQUESTS,
@@ -79,5 +84,7 @@ def rate_limit(scope: str, limit: int, period: str) -> Callable:
                 return response
 
             return func(self, request, *args, **kwargs)
+
         return wrapper
+
     return decorator

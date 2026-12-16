@@ -31,15 +31,13 @@ class DRFResponseMixin:
                 view=self,
             )
             serializer: Serializer = serializer_class(
-                objects,
-                many=many,
-                context = serializer_context
+                objects, many=many, context=serializer_context
             )
             return paginator.get_paginated_response(serializer.data)
 
         serializer = serializer_class(
             data,
             many=many,
-            context = serializer_context,
+            context=serializer_context,
         )
-        return DRFResponse (data=serializer.data, status=status_code)
+        return DRFResponse(data=serializer.data, status=status_code)

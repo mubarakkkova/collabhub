@@ -10,6 +10,8 @@ from django.contrib.admin import (
 )
 from django.db.models import QuerySet
 from django.http import HttpRequest
+from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy
 
 from apps.collaborations.models import (
     Collaboration,
@@ -71,10 +73,13 @@ class CollaborationAdmin(ModelAdmin):
     inlines = (CollaborationStatusHistoryInline,)
     actions = ("mark_accepted", "mark_rejected")
     fieldsets = (
-        ("Application", {"fields": ("id", "campaign", "blogger", "message")}),
-        ("Conditions", {"fields": ("offered_price", "status")}),
         (
-            "Dates",
+            gettext_lazy("Application"),
+            {"fields": ("id", "campaign", "blogger", "message")},
+        ),
+        (gettext_lazy("Conditions"), {"fields": ("offered_price", "status")}),
+        (
+            gettext_lazy("Dates"),
             {
                 "fields": ("created_at", "updated_at", "deleted_at"),
                 "classes": ("collapse",),
@@ -82,7 +87,7 @@ class CollaborationAdmin(ModelAdmin):
         ),
     )
 
-    @display(description="Deleted", boolean=True)
+    @display(description=gettext_lazy("Deleted"), boolean=True)
     def is_deleted(self, obj: Collaboration) -> bool:
         return obj.deleted_at is not None
 
@@ -110,15 +115,15 @@ class CollaborationAdmin(ModelAdmin):
                 changed += 1
         return changed
 
-    @action(description="Mark selected as accepted")
+    @action(description=gettext_lazy("Mark selected as accepted"))
     def mark_accepted(self, request: HttpRequest, queryset: QuerySet) -> None:
         changed = self.set_status(queryset, CollaborationStatus.ACCEPTED)
-        self.message_user(request, f"Accepted: {changed}")
+        self.message_user(request, _("Accepted: %(count)d") % {"count": changed})
 
-    @action(description="Mark selected as rejected")
+    @action(description=gettext_lazy("Mark selected as rejected"))
     def mark_rejected(self, request: HttpRequest, queryset: QuerySet) -> None:
         changed = self.set_status(queryset, CollaborationStatus.REJECTED)
-        self.message_user(request, f"Rejected: {changed}")
+        self.message_user(request, _("Rejected: %(count)d") % {"count": changed})
 
 
 @register(CollaborationStatusHistory)

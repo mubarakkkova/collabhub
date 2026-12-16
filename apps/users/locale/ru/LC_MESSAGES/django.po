@@ -1,0 +1,394 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-03 17:46+0500\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=4; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : n%10==0 || (n%10>=5 && n%10<=9) || (n%100>=11 && n%100<=14)? 2 : 3);\n"
+
+#: apps/users/admin.py:37
+msgid "Business profile"
+msgstr "Бизнес-профиль"
+
+#: apps/users/admin.py:52
+msgid "Blogger profile"
+msgstr "Профиль блогера"
+
+#: apps/users/admin.py:193 apps/users/admin.py:295
+msgid "Status"
+msgstr "Статус"
+
+#: apps/users/admin.py:290
+msgid "Bloggers"
+msgstr "Блогеры"
+
+#: apps/users/admin.py:462
+msgid "Followers"
+msgstr "Подписчики"
+
+#: apps/users/apps.py:8
+msgid "Users"
+msgstr "Пользователи"
+
+#: apps/users/forms.py:52
+msgid "The niche name is too short"
+msgstr "Название ниши слишком короткое"
+
+#: apps/users/models.py:38
+msgid "Business"
+msgstr "Бизнес"
+
+#: apps/users/models.py:39
+msgid "Blogger"
+msgstr "Блогер"
+
+#: apps/users/models.py:120
+msgid "email"
+msgstr "эл. почта"
+
+#: apps/users/models.py:121
+msgid "Used instead of a username to log in."
+msgstr "Используется для входа вместо логина."
+
+#: apps/users/models.py:125
+msgid "full name"
+msgstr "полное имя"
+
+#: apps/users/models.py:132
+msgid "role"
+msgstr "роль"
+
+#: apps/users/models.py:133
+msgid "Businesses create campaigns, bloggers apply to them."
+msgstr "Бизнес создаёт кампании, блогеры подают на них заявки."
+
+#: apps/users/models.py:137
+msgid "is active"
+msgstr "активен"
+
+#: apps/users/models.py:138
+msgid "Turn it off instead of deleting the account."
+msgstr "Выключите вместо удаления аккаунта."
+
+#: apps/users/models.py:142
+msgid "is staff"
+msgstr "сотрудник"
+
+#: apps/users/models.py:143
+msgid "Allows logging in to the admin panel."
+msgstr "Разрешает вход в админ-панель."
+
+#: apps/users/models.py:147
+msgid "is email verified"
+msgstr "почта подтверждена"
+
+#: apps/users/models.py:148
+msgid "The user entered the code from the email."
+msgstr "Пользователь ввёл код из письма."
+
+#: apps/users/models.py:154
+msgid "preferred language"
+msgstr "язык интерфейса"
+
+#: apps/users/models.py:155
+msgid "Emails and API messages come in this language."
+msgstr "Письма и сообщения API приходят на этом языке."
+
+#: apps/users/models.py:166 apps/users/models.py:268 apps/users/models.py:322
+msgid "user"
+msgstr "пользователь"
+
+#: apps/users/models.py:167
+msgid "users"
+msgstr "пользователи"
+
+#: apps/users/models.py:193
+msgid "niche name"
+msgstr "название ниши"
+
+#: apps/users/models.py:197
+msgid "slug"
+msgstr "слаг"
+
+#: apps/users/models.py:198
+msgid "Short name for URLs: beauty, food, tech."
+msgstr "Короткое имя для URL: beauty, food, tech."
+
+#: apps/users/models.py:203 apps/users/models.py:277
+msgid "description"
+msgstr "описание"
+
+#: apps/users/models.py:209
+msgid "niche name in Russian"
+msgstr "название ниши на русском"
+
+#: apps/users/models.py:215
+msgid "niche name in Kazakh"
+msgstr "название ниши на казахском"
+
+#: apps/users/models.py:220
+msgid "description in Russian"
+msgstr "описание на русском"
+
+#: apps/users/models.py:225
+msgid "description in Kazakh"
+msgstr "описание на казахском"
+
+#: apps/users/models.py:231
+msgid "niche"
+msgstr "ниша"
+
+#: apps/users/models.py:232 apps/users/models.py:344
+msgid "niches"
+msgstr "ниши"
+
+#: apps/users/models.py:272
+msgid "company name"
+msgstr "название компании"
+
+#: apps/users/models.py:282
+msgid "website"
+msgstr "сайт"
+
+#: apps/users/models.py:288 apps/users/models.py:338
+msgid "city"
+msgstr "город"
+
+#: apps/users/models.py:294
+msgid "business profile"
+msgstr "бизнес-профиль"
+
+#: apps/users/models.py:295
+msgid "business profiles"
+msgstr "бизнес-профили"
+
+#: apps/users/models.py:306
+msgid "This user is not a business."
+msgstr "Этот пользователь не бизнес."
+
+#: apps/users/models.py:326
+msgid "nickname"
+msgstr "никнейм"
+
+#: apps/users/models.py:327
+msgid "Public name of the blogger on the platform."
+msgstr "Публичное имя блогера на платформе."
+
+#: apps/users/models.py:332
+msgid "bio"
+msgstr "о себе"
+
+#: apps/users/models.py:350
+msgid "price per post"
+msgstr "цена за пост"
+
+#: apps/users/models.py:351
+msgid "Price in KZT the blogger asks for one post."
+msgstr "Цена в тенге, которую блогер просит за один пост."
+
+#: apps/users/models.py:357
+msgid "blogger profile"
+msgstr "профиль блогера"
+
+#: apps/users/models.py:358
+msgid "blogger profiles"
+msgstr "профили блогеров"
+
+#: apps/users/models.py:380
+msgid "This user is not a blogger."
+msgstr "Этот пользователь не блогер."
+
+#: apps/users/models.py:394
+msgid "blogger"
+msgstr "блогер"
+
+#: apps/users/models.py:399
+msgid "platform"
+msgstr "платформа"
+
+#: apps/users/models.py:403
+msgid "username"
+msgstr "имя аккаунта"
+
+#: apps/users/models.py:404
+msgid "Account name without the @ sign."
+msgstr "Имя аккаунта без знака @."
+
+#: apps/users/models.py:409
+msgid "profile url"
+msgstr "ссылка на профиль"
+
+#: apps/users/models.py:413
+msgid "followers count"
+msgstr "число подписчиков"
+
+#: apps/users/models.py:417
+msgid "is verified"
+msgstr "подтверждён"
+
+#: apps/users/models.py:418
+msgid "The blogger proved that the account belongs to them."
+msgstr "Блогер доказал, что аккаунт принадлежит ему."
+
+#: apps/users/models.py:424
+msgid "social account"
+msgstr "аккаунт в соцсети"
+
+#: apps/users/models.py:425
+msgid "social accounts"
+msgstr "аккаунты в соцсетях"
+
+#: apps/users/permissions.py:20
+msgid "Only a business can do this."
+msgstr "Это может сделать только бизнес."
+
+#: apps/users/permissions.py:31
+msgid "Only a blogger can do this."
+msgstr "Это может сделать только блогер."
+
+#: apps/users/permissions.py:42
+msgid "This is not your account."
+msgstr "Это не ваш аккаунт."
+
+#: apps/users/permissions.py:52
+msgid "This is not your profile."
+msgstr "Это не ваш профиль."
+
+#: apps/users/permissions.py:64
+msgid "Only the admin can change this."
+msgstr "Изменить это может только админ."
+
+#: apps/users/serializers.py:69
+msgid "A user with this email already exists."
+msgstr "Пользователь с такой почтой уже есть."
+
+#: apps/users/serializers.py:107 apps/users/serializers.py:196
+#: apps/users/serializers.py:202
+msgid "The code is wrong or expired."
+msgstr "Код неверный или истёк."
+
+#: apps/users/serializers.py:140
+msgid "Invalid email or password."
+msgstr "Неверная почта или пароль."
+
+#: apps/users/serializers.py:155
+msgid "The token is invalid or expired."
+msgstr "Токен недействителен или истёк."
+
+#: apps/users/serializers.py:162
+msgid "This token is not yours."
+msgstr "Это не ваш токен."
+
+#: apps/users/serializers.py:173
+msgid "Token is blacklisted"
+msgstr "Токен в чёрном списке"
+
+#: apps/users/serializers.py:255
+msgid "This field is required."
+msgstr "Обязательное поле."
+
+#: apps/users/serializers.py:316
+msgid "A niche with this name already exists."
+msgstr "Ниша с таким названием уже есть."
+
+#: apps/users/serializers.py:325
+msgid "A niche with this slug already exists."
+msgstr "Ниша с таким слагом уже есть."
+
+#: apps/users/serializers.py:459
+msgid "You already have a business profile."
+msgstr "У вас уже есть бизнес-профиль."
+
+#: apps/users/serializers.py:545
+msgid "Create a blogger profile first."
+msgstr "Сначала создайте профиль блогера."
+
+#: apps/users/serializers.py:554
+msgid "You already have an account on this platform."
+msgstr "У вас уже есть аккаунт на этой платформе."
+
+#: apps/users/serializers.py:593
+msgid "This nickname is already taken."
+msgstr "Этот никнейм уже занят."
+
+#: apps/users/serializers.py:665
+msgid "You already have a blogger profile."
+msgstr "У вас уже есть профиль блогера."
+
+#: apps/users/serializers.py:704
+msgid "price_min must not be bigger than price_max."
+msgstr "price_min не может быть больше price_max."
+
+#: apps/users/tasks.py:30
+msgid "CollabHub: confirm your email"
+msgstr "CollabHub: подтвердите почту"
+
+#: apps/users/tasks.py:32
+msgid "CollabHub password reset"
+msgstr "CollabHub: сброс пароля"
+
+#: apps/users/tasks.py:34
+#, python-format
+msgid "Hello, %(name)s! Your code : %(code)s. It works %(minutes)s minutes."
+msgstr ""
+"Здравствуйте, %(name)s! Ваш код: %(code)s. Он действует %(minutes)s минут."
+
+#: apps/users/views.py:181
+msgid "If this email waits for a code, we sent a new one."
+msgstr "Если эта почта ждёт код, мы отправили новый."
+
+#: apps/users/views.py:212
+msgid "You have logged out."
+msgstr "Вы вышли из аккаунта."
+
+#: apps/users/views.py:236
+msgid "If this email is registered, we sent a code to it."
+msgstr "Если эта почта зарегистрирована, мы отправили на неё код."
+
+#: apps/users/views.py:256
+msgid "The password has been changed."
+msgstr "Пароль изменён."
+
+#: apps/users/views.py:314
+msgid "The language has been changed."
+msgstr "Язык изменён."
+
+#: apps/users/views.py:342 apps/users/views.py:353 apps/users/views.py:369
+#: apps/users/views.py:386 apps/users/views.py:406
+msgid "User"
+msgstr "Пользователь"
+
+#: apps/users/views.py:449 apps/users/views.py:460 apps/users/views.py:477
+msgid "Niche"
+msgstr "Ниша"
+
+#: apps/users/views.py:522 apps/users/views.py:533 apps/users/views.py:549
+#: apps/users/views.py:625 apps/users/views.py:636 apps/users/views.py:652
+#: apps/users/views.py:703
+msgid "Profile"
+msgstr "Профиль"
+
+#: apps/users/views.py:565
+msgid "You don't have a business profile yet."
+msgstr "У вас ещё нет бизнес-профиля."
+
+#: apps/users/views.py:666
+msgid "You don't have a blogger profile yet."
+msgstr "У вас ещё нет профиля блогера."
+
+#: apps/users/views.py:752 apps/users/views.py:763 apps/users/views.py:779
+#: apps/users/views.py:794
+msgid "Account"
+msgstr "Аккаунт"

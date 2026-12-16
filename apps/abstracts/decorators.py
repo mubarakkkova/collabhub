@@ -62,7 +62,7 @@ def find_queryset_object_by_query_pk(
     entity_name: str,
 ) -> Callable:
     """Find the object by primary key from the domain(URL).
-     Answer 400 or  404 if the none."""
+    Answer 400 or  404 if the none."""
 
     def decorator(func: Callable) -> Callable:
         @wraps(func)
