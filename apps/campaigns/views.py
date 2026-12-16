@@ -7,8 +7,14 @@ from django.core.cache import cache
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db.models import Avg, Count, OuterRef, Q, QuerySet, Subquery, Sum
 from django.db.models.functions import Coalesce
+from drf_spectacular.utils import (
+    OpenApiExample,
+    OpenApiParameter,
+    OpenApiResponse,
+    extend_schema,
+    extend_schema_view,
+)
 from rest_framework.decorators import action
-from rest_framework.pagination import PageNumberPagination
 from rest_framework.permissions import AllowAny, BasePermission
 from rest_framework.request import Request as DRFRequest
 from rest_framework.response import Response as DRFResponse
@@ -25,8 +31,9 @@ from apps.abstracts.decorators import (
     validate_serializer_data,
 )
 from apps.abstracts.mixins import DRFResponseMixin
+from apps.abstracts.pagination import CustomPageNumberPagination
 from apps.abstracts.ratelimit import rate_limit
-from apps.campaigns.models import Campaign, CampaignStatus
+from apps.campaigns.models import Campaign, CampaignPlatform, CampaignStatus
 from apps.campaigns.permissions import (
     CampaignIsEditable,
     CanViewCampaign,
@@ -62,7 +69,6 @@ ALLOWED_ORDERING = (
     "end_date",
     "-end_date",
 )
-MAX_PAGE_SIZE = 100
 TOP_POSTS_LIMIT = 3
 RECOMMENDED_LIMIT = 20
 CPM_BASE = 1000
@@ -70,6 +76,199 @@ PERCENT = 100
 EMPTY = ""
 
 
+CAMPAIGN_ID = OpenApiParameter(
+    name="id",
+    type=int,
+    location=OpenApiParameter.PATH,
+    description="Primary key of the campaign.",
+)
+LIST_FILTERS = (
+    OpenApiParameter(
+        name="niche",
+        type=str,
+        description="Niche id or slug, for example 3 or beauty.",
+    ),
+    OpenApiParameter(
+        name="platform",
+        type=str,
+        enum=CampaignPlatform.values,
+        description="Social platform of the campaign.",
+    ),
+    OpenApiParameter(
+        name="status",
+        type=str,
+        enum=CampaignStatus.values,
+        description="Draft campaigns are visible to their owner only.",
+    ),
+    OpenApiParameter(
+        name="ordering",
+        type=str,
+        enum=list(ALLOWED_ORDERING),
+        description="Sorting. Anything else falls back to -created_at.",
+    ),
+    OpenApiParameter(name="page", type=int, description="Page number."),
+    OpenApiParameter(
+        name="page_size",
+        type=int,
+        description="Objects per page, at most 100.",
+    ),
+)
+NOT_FOUND = OpenApiResponse(description="No campaign with this id.")
+BAD_ID = OpenApiResponse(description="The id in the URL is not a number.")
+FORBIDDEN = OpenApiResponse(description="You are not the owner of this campaign.")
+CONFLICT = OpenApiResponse(description="The status of the campaign forbids this.")
+TOO_MANY = OpenApiResponse(description="Rate limit: too many requests.")
+
+
+@extend_schema(tags=["campaigns"])
+@extend_schema_view(
+    list=extend_schema(
+        summary="List campaigns",
+        description=(
+            "Active campaigns for everybody. A business also sees its own "
+            "drafts. The answer for guests and bloggers comes from Redis."
+        ),
+        parameters=list(LIST_FILTERS),
+        responses={
+            200: CampaignListSerializer(many=True),
+            404: OpenApiResponse(description="This page does not exist."),
+            429: TOO_MANY,
+        },
+    ),
+    retrieve=extend_schema(
+        summary="One campaign",
+        description="A draft campaign can be opened by its owner only.",
+        parameters=[CAMPAIGN_ID],
+        responses={
+            200: CampaignDetailSerializer,
+            400: BAD_ID,
+            403: OpenApiResponse(description="This campaign is not published yet."),
+            404: NOT_FOUND,
+        },
+    ),
+    create=extend_schema(
+        summary="Create a campaign",
+        description="The owner is taken from the token. A new campaign is a draft.",
+        request=CampaignWriteSerializer,
+        responses={
+            201: CampaignDetailSerializer,
+            400: OpenApiResponse(description="The body did not pass validation."),
+            401: OpenApiResponse(description="No token."),
+            403: OpenApiResponse(description="Only a business account."),
+            429: TOO_MANY,
+        },
+        examples=[
+            OpenApiExample(
+                "New campaign",
+                value={
+                    "title": "New year sale",
+                    "description": "Short reels about the winter sale.",
+                    "niche": 1,
+                    "platform": "instagram",
+                    "budget": "750000.00",
+                    "start_date": "2026-12-20",
+                    "end_date": "2027-01-10",
+                },
+                request_only=True,
+            ),
+        ],
+    ),
+    partial_update=extend_schema(
+        summary="Change a campaign",
+        description="Only the owner, and only while the campaign is not closed.",
+        parameters=[CAMPAIGN_ID],
+        request=CampaignWriteSerializer,
+        responses={
+            200: CampaignDetailSerializer,
+            400: OpenApiResponse(description="The body did not pass validation."),
+            403: FORBIDDEN,
+            404: NOT_FOUND,
+        },
+    ),
+    destroy=extend_schema(
+        summary="Delete a campaign",
+        description="Soft delete: the row stays in the table with deleted_at filled.",
+        parameters=[CAMPAIGN_ID],
+        responses={
+            204: OpenApiResponse(description="Deleted."),
+            403: FORBIDDEN,
+            404: NOT_FOUND,
+        },
+    ),
+    my=extend_schema(
+        summary="My campaigns",
+        description="Every campaign of this business, drafts and closed included.",
+        parameters=list(LIST_FILTERS),
+        responses={
+            200: CampaignListSerializer(many=True),
+            401: OpenApiResponse(description="No token."),
+            403: OpenApiResponse(description="Only a business account."),
+        },
+    ),
+    activate=extend_schema(
+        summary="Activate a campaign",
+        description=(
+            "A draft becomes active and the bloggers of the niche get an email "
+            "from a Celery task."
+        ),
+        parameters=[CAMPAIGN_ID],
+        request=None,
+        responses={
+            200: CampaignDetailSerializer,
+            403: FORBIDDEN,
+            404: NOT_FOUND,
+            409: CONFLICT,
+        },
+    ),
+    close=extend_schema(
+        summary="Close a campaign",
+        description="A closed campaign can only be read.",
+        parameters=[CAMPAIGN_ID],
+        request=None,
+        responses={
+            200: CampaignDetailSerializer,
+            403: FORBIDDEN,
+            404: NOT_FOUND,
+            409: CONFLICT,
+        },
+    ),
+    stats=extend_schema(
+        summary="Applications of a campaign",
+        description="How many bloggers applied and what they ask on average.",
+        parameters=[CAMPAIGN_ID],
+        responses={
+            200: CampaignStatsSerializer,
+            403: FORBIDDEN,
+            404: NOT_FOUND,
+        },
+    ),
+    recommended_bloggers=extend_schema(
+        summary="Recommended bloggers",
+        description=(
+            "Bloggers of this niche who fit the budget and did not apply yet, "
+            "with their followers on the platform of the campaign."
+        ),
+        parameters=[CAMPAIGN_ID],
+        responses={
+            200: RecommendedBloggerSerializer(many=True),
+            403: FORBIDDEN,
+            404: NOT_FOUND,
+            429: TOO_MANY,
+        },
+    ),
+    analytics=extend_schema(
+        summary="Analytics of a campaign",
+        description="Posts, money, engagement rate, CPM and the three top posts.",
+        parameters=[CAMPAIGN_ID],
+        responses={
+            200: CampaignAnalyticsSerializer,
+            400: BAD_ID,
+            403: FORBIDDEN,
+            404: NOT_FOUND,
+            429: TOO_MANY,
+        },
+    ),
+)
 class CampaignViewSet(DRFResponseMixin, ViewSet):
     """Campaigns: the business owns them, everybody reads the active ones."""
 
@@ -93,12 +292,9 @@ class CampaignViewSet(DRFResponseMixin, ViewSet):
         classes = self.permissions_by_action.get(self.action, self.permission_classes)
         return [permission() for permission in classes]
 
-    def get_paginator(self) -> PageNumberPagination:
-        """A paginator where the client may ask for another page size."""
-        paginator = PageNumberPagination()
-        paginator.page_size_query_param = "page_size"
-        paginator.max_page_size = MAX_PAGE_SIZE
-        return paginator
+    def get_paginator(self) -> CustomPageNumberPagination:
+        """The paginator of the whole project."""
+        return CustomPageNumberPagination()
 
     def get_base_queryset(self) -> QuerySet:
         """Every living campaign with its business and niche already joined."""
