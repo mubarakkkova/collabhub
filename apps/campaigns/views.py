@@ -30,6 +30,7 @@ from apps.abstracts.decorators import (
     find_queryset_object_by_query_pk,
     validate_serializer_data,
 )
+from apps.abstracts.events import publish_event
 from apps.abstracts.mixins import DRFResponseMixin
 from apps.abstracts.pagination import CustomPageNumberPagination
 from apps.abstracts.ratelimit import rate_limit
@@ -457,6 +458,13 @@ class CampaignViewSet(DRFResponseMixin, ViewSet):
             )
         invalidate_campaign_cache(campaign.pk)
         notify_niche_bloggers.delay(campaign.pk)
+        publish_event(
+            "campaign.activated",
+            campaign_id=campaign.pk,
+            title=campaign.title,
+            niche_id=campaign.niche_id,
+            platform=campaign.platform,
+        )
         return self.get_drf_response(
             request=request,
             data=campaign,
@@ -480,6 +488,11 @@ class CampaignViewSet(DRFResponseMixin, ViewSet):
                 status=HTTP_409_CONFLICT,
             )
         invalidate_campaign_cache(campaign.pk)
+        publish_event(
+            "campaign.closed",
+            campaign_id=campaign.pk,
+            title=campaign.title,
+        )
         return self.get_drf_response(
             request=request,
             data=campaign,
