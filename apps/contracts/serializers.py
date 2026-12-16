@@ -9,6 +9,7 @@ from django.utils.translation import gettext_lazy as _
 from rest_framework.serializers import (
     CharField,
     ChoiceField,
+    DateField,
     DecimalField,
     IntegerField,
     ModelSerializer,
@@ -107,6 +108,8 @@ class ContractListSerializer(ModelSerializer):
     blogger = IntegerField(source="blogger_id", read_only=True)
     blogger_name = CharField(source="collaboration.blogger.full_name", read_only=True)
     status_display = CharField(source="get_status_display", read_only=True)
+    items_count = IntegerField(read_only=True)
+    items_sum = DecimalField(max_digits=14, decimal_places=2, read_only=True)
 
     class Meta:
         """Meta class for ContractListSerializer."""
@@ -125,6 +128,8 @@ class ContractListSerializer(ModelSerializer):
             "deadline",
             "status",
             "status_display",
+            "items_count",
+            "items_sum",
             "created_at",
         )
 
@@ -220,6 +225,28 @@ class ContractCancelSerializer(Serializer):
 
 
 class ContractFilterSerializer(Serializer):
-    """Query params of the lists: ?status=."""
+    """Query params: status, deadline_from, deadline_to, ordering."""
+
+    ORDERING_CHOICES = (
+        "deadline",
+        "-deadline",
+        "total_amount",
+        "-total_amount",
+        "created_at",
+        "-created_at",
+    )
 
     status = ChoiceField(choices=ContractStatus.choices, required=False)
+    deadline_from = DateField(required=False)
+    deadline_to = DateField(required=False)
+    ordering = ChoiceField(choices=ORDERING_CHOICES, required=False)
+
+    def validate(self, attrs: dict[str, Any]) -> dict[str, Any]:
+        """The start of the period cannot be later than its end."""
+        start: date | None = attrs.get("deadline_from")
+        end: date | None = attrs.get("deadline_to")
+        if start and end and start > end:
+            raise ValidationError(
+                _("deadline_from cannot be later than deadline_to."),
+            )
+        return attrs
