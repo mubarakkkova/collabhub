@@ -1,0 +1,234 @@
+// CollabHub ER diagram (final version)
+
+Enum user_role {
+  business
+  blogger
+}
+
+Enum social_platform {
+  instagram
+  tiktok
+  youtube
+  telegram
+}
+
+Enum campaign_status {
+  draft
+  active
+  closed
+}
+
+Enum collaboration_status {
+  sent
+  accepted
+  rejected
+  withdrawn
+  expired
+}
+
+Enum contract_status {
+  draft
+  agreed
+  in_progress
+  completed
+  cancelled
+}
+
+Enum content_type {
+  post
+  reels
+  story
+}
+
+Enum language {
+  en
+  ru
+  kk
+}
+
+Enum deliverable_status {
+  submitted
+  approved
+  needs_changes
+}
+
+Table users_customuser {
+  id bigint [pk, increment]
+  password varchar(128) [not null]
+  last_login timestamp
+  email varchar(254) [not null, unique]
+  full_name varchar(150) [not null]
+  role user_role [not null]
+  is_active boolean [not null]
+  is_staff boolean [not null]
+  is_superuser boolean [not null]
+  is_email_verified boolean [not null]
+  preferred_language language [not null]
+  created_at timestamp [not null]
+  updated_at timestamp [not null]
+  deleted_at timestamp
+}
+
+Table users_niche {
+  id bigint [pk, increment]
+  name varchar(100) [not null]
+  slug varchar(100) [not null]
+  description text [not null]
+  name_ru varchar(100) [not null]
+  name_kk varchar(100) [not null]
+  description_ru text [not null]
+  description_kk text [not null]
+  created_at timestamp [not null]
+  updated_at timestamp [not null]
+  deleted_at timestamp
+}
+
+Table users_businessprofile {
+  id bigint [pk, increment]
+  user_id bigint [not null, unique, ref: - users_customuser.id]
+  company_name varchar(200) [not null]
+  description text [not null]
+  website varchar(200) [not null]
+  city varchar(100) [not null]
+  created_at timestamp [not null]
+  updated_at timestamp [not null]
+  deleted_at timestamp
+}
+
+Table users_bloggerprofile {
+  id bigint [pk, increment]
+  user_id bigint [not null, unique, ref: - users_customuser.id]
+  nickname varchar(100) [not null]
+  bio text [not null]
+  city varchar(100) [not null]
+  price_per_post decimal(10,2) [not null]
+  created_at timestamp [not null]
+  updated_at timestamp [not null]
+  deleted_at timestamp
+}
+
+Table users_bloggerprofile_niches {
+  id bigint [pk, increment]
+  bloggerprofile_id bigint [not null, ref: > users_bloggerprofile.id]
+  niche_id bigint [not null, ref: > users_niche.id]
+}
+
+Table users_socialaccount {
+  id bigint [pk, increment]
+  blogger_id bigint [not null, ref: > users_bloggerprofile.id]
+  platform social_platform [not null]
+  username varchar(100) [not null]
+  profile_url varchar(200) [not null]
+  followers_count integer [not null]
+  is_verified boolean [not null]
+  created_at timestamp [not null]
+  updated_at timestamp [not null]
+  deleted_at timestamp
+}
+
+Table campaigns_campaign {
+  id bigint [pk, increment]
+  business_id bigint [not null, ref: > users_customuser.id]
+  niche_id bigint [not null, ref: > users_niche.id]
+  title varchar(200) [not null]
+  description text [not null]
+  platform social_platform [not null]
+  budget decimal(12,2) [not null]
+  start_date date [not null]
+  end_date date [not null]
+  status campaign_status [not null]
+  created_at timestamp [not null]
+  updated_at timestamp [not null]
+  deleted_at timestamp
+}
+
+Table collaborations_collaboration {
+  id bigint [pk, increment]
+  campaign_id bigint [not null, ref: > campaigns_campaign.id]
+  blogger_id bigint [not null, ref: > users_customuser.id]
+  message text [not null]
+  offered_price decimal(12,2) [not null]
+  status collaboration_status [not null]
+  created_at timestamp [not null]
+  updated_at timestamp [not null]
+  deleted_at timestamp
+}
+
+Table collaborations_collaborationstatushistory {
+  id bigint [pk, increment]
+  collaboration_id bigint [not null, ref: > collaborations_collaboration.id]
+  old_status varchar(20) [not null]
+  new_status varchar(20) [not null]
+  comment text [not null]
+  created_at timestamp [not null]
+  updated_at timestamp [not null]
+  deleted_at timestamp
+}
+
+Table contracts_contract {
+  id bigint [pk, increment]
+  collaboration_id bigint [not null, ref: > collaborations_collaboration.id]
+  total_amount decimal(12,2) [not null]
+  deadline date [not null]
+  status contract_status [not null]
+  cancel_reason text [not null]
+  cancelled_by_id bigint [ref: > users_customuser.id]
+  cancelled_at timestamp
+  created_at timestamp [not null]
+  updated_at timestamp [not null]
+  deleted_at timestamp
+}
+
+Table contracts_contractitem {
+  id bigint [pk, increment]
+  contract_id bigint [not null, ref: > contracts_contract.id]
+  content_type content_type [not null]
+  quantity integer [not null]
+  price decimal(12,2) [not null]
+  created_at timestamp [not null]
+  updated_at timestamp [not null]
+  deleted_at timestamp
+}
+
+Table deliverables_deliverable {
+  id bigint [pk, increment]
+  contract_id bigint [not null, ref: > contracts_contract.id]
+  post_url varchar(200) [not null]
+  published_at timestamp [not null]
+  views integer [not null]
+  likes integer [not null]
+  comments integer [not null]
+  status deliverable_status [not null]
+  business_comment text [not null]
+  created_at timestamp [not null]
+  updated_at timestamp [not null]
+  deleted_at timestamp
+}
+
+Table deliverables_review {
+  id bigint [pk, increment]
+  contract_id bigint [not null, ref: > contracts_contract.id]
+  author_id bigint [not null, ref: > users_customuser.id]
+  target_id bigint [not null, ref: > users_customuser.id]
+  rating smallint [not null]
+  comment text [not null]
+  created_at timestamp [not null]
+  updated_at timestamp [not null]
+  deleted_at timestamp
+}
+
+Table deliverables_deliverablestatssnapshot {
+  id bigint [pk, increment]
+  deliverable_id bigint [not null, ref: > deliverables_deliverable.id]
+  date date [not null]
+  views integer [not null]
+  likes integer [not null]
+  comments integer [not null]
+  created_at timestamp [not null]
+  updated_at timestamp [not null]
+  deleted_at timestamp
+
+  indexes {
+    (deliverable_id, date) [unique]
+  }
+}
