@@ -207,7 +207,6 @@ class CollaborationViewSet(DRFResponseMixin, ViewSet):
         add_incoming(collaboration.campaign.business_id)
         return self.detail_response(request, collaboration.id, HTTP_201_CREATED)
 
-
     @find_queryset_object_by_query_pk(COLLABORATIONS, COLLABORATION_NAME)
     @validate_serializer_data(CollaborationUpdateSerializer)
     def update(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
@@ -216,7 +215,6 @@ class CollaborationViewSet(DRFResponseMixin, ViewSet):
         self.check_object_permissions(request, collaboration)
         kwargs["serializer"].save()
         return self.detail_response(request, collaboration.id)
-
 
     def partial_update(
         self,
@@ -272,7 +270,6 @@ class CollaborationViewSet(DRFResponseMixin, ViewSet):
                 lambda: notify_blogger_status_changed.delay(collaboration.id)
             )
         return self.detail_response(request, collaboration.id)
-
 
     @action(
         methods=("POST",),
