@@ -584,6 +584,7 @@ class BloggerProfileBaseSerializer(ModelSerializer):
 
         model = BloggerProfile
         fields = "__all__"
+        extra_kwargs = {"price_per_post": {"min_value": 0}}
 
     def validate_nickname(self, value: str) -> str:
         """Two not deleted bloggers can't have one nickname."""
