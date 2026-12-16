@@ -3,12 +3,11 @@
 from typing import Any, Callable
 
 from django.db import IntegrityError, transaction
-from django.db.models import Count, Q, QuerySet, Sum
+from django.db.models import Count, DecimalField, F, Q, QuerySet, Sum
 from django.utils import timezone
 from django.utils.translation import gettext as _
 from rest_framework.decorators import action
 from rest_framework.exceptions import NotFound
-from rest_framework.pagination import PageNumberPagination
 from rest_framework.permissions import BasePermission, IsAuthenticated
 from rest_framework.request import Request as DRFRequest
 from rest_framework.response import Response as DRFResponse
@@ -22,6 +21,7 @@ from rest_framework.viewsets import ViewSet
 
 from apps.abstracts.decorators import find_queryset_object_by_query_pk
 from apps.abstracts.mixins import DRFResponseMixin
+from apps.abstracts.pagination import CustomPageNumberPagination
 from apps.abstracts.ratelimit import rate_limit
 from apps.contracts.cache import clear_summary, get_summary, set_summary
 from apps.contracts.models import Contract, ContractItem, ContractStatus
@@ -51,10 +51,23 @@ from apps.users.permissions import IsBusiness
 CREATE_LIMIT_PER_MINUTE = 5
 STATUS_LIMIT_PER_MINUTE = 10
 
-CONTRACTS: QuerySet = Contract.objects.alive().select_related(
-    "collaboration__campaign__business",
-    "collaboration__blogger",
-    "cancelled_by",
+ALIVE_ITEM_Q: Q = Q(items__deleted_at__isnull=True)
+CONTRACTS: QuerySet = (
+    Contract.objects.alive()
+    .select_related(
+        "collaboration__campaign__business",
+        "collaboration__blogger",
+        "cancelled_by",
+    )
+    .annotate(
+        items_count=Count("items", filter=ALIVE_ITEM_Q),
+        items_sum=Sum(
+            F("items__quantity") * F("items__price"),
+            filter=ALIVE_ITEM_Q,
+            default=0,
+            output_field=DecimalField(max_digits=14, decimal_places=2),
+        ),
+    )
 )
 
 
@@ -122,7 +135,7 @@ def after_items_changed(contract: Contract) -> None:
 class ContractViewSet(DRFResponseMixin, ViewSet):
     """Contracts between a business and a blogger."""
 
-    pagination_class = PageNumberPagination
+    pagination_class = CustomPageNumberPagination
 
     def get_permissions(self) -> list[BasePermission]:
         """Permissions of every method and action."""
@@ -161,8 +174,14 @@ class ContractViewSet(DRFResponseMixin, ViewSet):
             data=request.query_params,
         )
         filters.is_valid(raise_exception=True)
-        if filters.validated_data.get("status"):
-            queryset = queryset.filter(status=filters.validated_data["status"])
+        params: dict[str, Any] = filters.validated_data
+        if params.get("status"):
+            queryset = queryset.filter(status=params["status"])
+        if params.get("deadline_from"):
+            queryset = queryset.filter(deadline__gte=params["deadline_from"])
+        if params.get("deadline_to"):
+            queryset = queryset.filter(deadline__lte=params["deadline_to"])
+        queryset = queryset.order_by(params.get("ordering") or "-created_at", "-id")
         return self.get_drf_response(
             request=request,
             data=queryset,

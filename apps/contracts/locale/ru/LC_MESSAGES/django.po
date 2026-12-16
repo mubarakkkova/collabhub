@@ -283,3 +283,7 @@ msgstr "Контракт с ID %(pk)s не найден."
 #, python-format
 msgid "Contract item with ID %(pk)s was not found."
 msgstr "Пункт контракта с ID %(pk)s не найден."
+
+#: apps/contracts/serializers.py
+msgid "deadline_from cannot be later than deadline_to."
+msgstr "deadline_from не может быть позже deadline_to."

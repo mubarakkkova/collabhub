@@ -288,3 +288,7 @@ msgstr "ID %(pk)s келісімшарты табылмады."
 #, python-format
 msgid "Contract item with ID %(pk)s was not found."
 msgstr "ID %(pk)s келісімшарт тармағы табылмады."
+
+#: apps/contracts/serializers.py
+msgid "deadline_from cannot be later than deadline_to."
+msgstr "deadline_from deadline_to мерзімінен кеш болмауы керек."

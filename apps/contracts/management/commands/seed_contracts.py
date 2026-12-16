@@ -112,9 +112,7 @@ class Command(BaseCommand):
                 ),
                 deadline=today
                 + timedelta(
-                    days=random.randint(
-                        self.MIN_DEADLINE_DAYS, self.MAX_DEADLINE_DAYS
-                    )
+                    days=random.randint(self.MIN_DEADLINE_DAYS, self.MAX_DEADLINE_DAYS)
                 ),
                 status=status,
             )
