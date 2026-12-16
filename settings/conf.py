@@ -29,6 +29,23 @@ SPECTACULAR_SETTINGS = {
     "DESCRIPTION": "Businesses find bloggers, agree on contracts and track posts.",
     "VERSION": "1.0.0",
     "SERVE_INCLUDE_SCHEMA": False,
+    # Several apps have fields called "platform" and "status" with different
+    # choices. Give every choice set its own name in Swagger.
+    "ENUM_NAME_OVERRIDES": {
+        "SocialPlatformEnum": "apps.users.models.SocialPlatform",
+        # English labels of CampaignPlatform: in ru / kk its translated labels
+        # are the same as SocialPlatform, so both fields share SocialPlatformEnum.
+        "CampaignPlatformEnum": [
+            ("instagram", "Instagram"),
+            ("tiktok", "Tiktok"),
+            ("youtube", "Youtube"),
+            ("telegram", "Telegram"),
+        ],
+        "CampaignStatusEnum": "apps.campaigns.models.CampaignStatus",
+        "CollaborationStatusEnum": "apps.collaborations.models.CollaborationStatus",
+        "ContractStatusEnum": "apps.contracts.models.ContractStatus",
+        "DeliverableStatusEnum": "apps.deliverables.models.Deliverable.Status",
+    },
 }
 
 # --------SIMPLE JWT--------------------
