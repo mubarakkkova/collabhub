@@ -46,7 +46,7 @@ def notify_business_new_collaboration(collaboration_id: int) -> None:
     if collaboration is None:
         return
     business: Any = collaboration.campaign.business
-    with translation.override(business.prefered_language):
+    with translation.override(business.preferred_language):
         subject: str = _('New application to "%(title)s"') % {
             "title": collaboration.campaign.title,
         }
@@ -77,7 +77,7 @@ def notify_blogger_status_changed(collaboration_id: int) -> None:
         .first()
     )
     comment: str = last_change.comment if last_change and last_change.comment else "-"
-    with translation.override(blogger.prefered_language):
+    with translation.override(blogger.preferred_language):
         subject: str = _('Your application to "%(title)s": %(status)s') % {
             "title": collaboration.campaign.title,
             "status": collaboration.get_status_display(),

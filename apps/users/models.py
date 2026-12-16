@@ -26,21 +26,26 @@ from django.db.models import (
     UniqueConstraint,
     URLField,
 )
+from django.utils.translation import get_language
+from django.utils.translation import gettext_lazy as _
 
-from apps.abstracts.models import AbstractBaseModel
+from apps.abstracts.models import AbstractBaseModel, AliveManager
 
 
 class UserRole(TextChoices):
     """Who the user is on the platform."""
 
-    BUSINESS = "business", "Business"
-    BLOGGER = "blogger", "Blogger"
+    BUSINESS = "business", _("Business")
+    BLOGGER = "blogger", _("Blogger")
+
 
 class Language(TextChoices):
-    """Lang of the interface"""
+    """Languages of the interface. Kazakh in Django is "kk", not "kz"."""
+
     EN = "en", "English"
     RU = "ru", "Русский"
     KK = "kk", "Қазақша"
+
 
 class SocialPlatform(TextChoices):
     """Social networks where a blogger publishes content."""
@@ -51,7 +56,7 @@ class SocialPlatform(TextChoices):
     TELEGRAM = "telegram", "Telegram"
 
 
-class CustomUserManager(BaseUserManager):
+class CustomUserManager(AliveManager, BaseUserManager):
     """Manager that knows how to create a user and a superuser correctly."""
 
     def create_user(
@@ -86,6 +91,7 @@ class CustomUserManager(BaseUserManager):
         extra_fields.setdefault("is_staff", True)
         extra_fields.setdefault("is_superuser", True)
         extra_fields.setdefault("role", UserRole.BUSINESS)
+        extra_fields.setdefault("is_email_verified", True)
 
         if extra_fields.get("is_staff") is not True:
             raise ValueError("Superuser must have is_staff=True")
@@ -111,37 +117,42 @@ class CustomUser(AbstractBaseUser, PermissionsMixin, AbstractBaseModel):
     email = EmailField(
         max_length=EMAIL_MAX_LEN,
         unique=True,
-        verbose_name="email",
-        help_text="Used instead of a username to log in.",
+        verbose_name=_("email"),
+        help_text=_("Used instead of a username to log in."),
     )
     full_name = CharField(
         max_length=FULL_NAME_MAX_LEN,
-        verbose_name="full name",
+        verbose_name=_("full name"),
     )
     role = CharField(
         max_length=ROLE_MAX_LEN,
         choices=UserRole,
         default=UserRole.BUSINESS,
         db_index=True,
-        verbose_name="role",
-        help_text="Businesses create campaigns, bloggers apply to them.",
+        verbose_name=_("role"),
+        help_text=_("Businesses create campaigns, bloggers apply to them."),
     )
     is_active = BooleanField(
         default=True,
-        verbose_name="is active",
-        help_text="Turn it off instead of deleting the account.",
+        verbose_name=_("is active"),
+        help_text=_("Turn it off instead of deleting the account."),
     )
     is_staff = BooleanField(
         default=False,
-        verbose_name="is staff",
-        help_text="Allows logging in to the admin panel.",
+        verbose_name=_("is staff"),
+        help_text=_("Allows logging in to the admin panel."),
     )
-    prefered_language = CharField(
+    is_email_verified = BooleanField(
+        default=False,
+        verbose_name=_("is email verified"),
+        help_text=_("The user entered the code from the email."),
+    )
+    preferred_language = CharField(
         max_length=LANGUAGE_MAX_LEN,
         choices=Language,
         default=Language.EN,
-        verbose_name="preferred language",
-        help_text="Email and API messages come in this language."
+        verbose_name=_("preferred language"),
+        help_text=_("Emails and API messages come in this language."),
     )
 
     USERNAME_FIELD = "email"
@@ -152,8 +163,8 @@ class CustomUser(AbstractBaseUser, PermissionsMixin, AbstractBaseModel):
     class Meta:
         """Meta class for CustomUser."""
 
-        verbose_name = "user"
-        verbose_name_plural = "users"
+        verbose_name = _("user")
+        verbose_name_plural = _("users")
         ordering = ("-created_at",)
 
     def __str__(self) -> str:
@@ -179,24 +190,46 @@ class Niche(AbstractBaseModel):
 
     name = CharField(
         max_length=NAME_MAX_LEN,
-        verbose_name="niche name",
+        verbose_name=_("niche name"),
     )
     slug = SlugField(
         max_length=SLUG_MAX_LEN,
-        verbose_name="slug",
-        help_text="Short name for URLs: beauty, food, tech.",
+        verbose_name=_("slug"),
+        help_text=_("Short name for URLs: beauty, food, tech."),
     )
     description = TextField(
         blank=True,
         default="",
-        verbose_name="description",
+        verbose_name=_("description"),
+    )
+    name_ru = CharField(
+        max_length=NAME_MAX_LEN,
+        blank=True,
+        default="",
+        verbose_name=_("niche name in Russian"),
+    )
+    name_kk = CharField(
+        max_length=NAME_MAX_LEN,
+        blank=True,
+        default="",
+        verbose_name=_("niche name in Kazakh"),
+    )
+    description_ru = TextField(
+        blank=True,
+        default="",
+        verbose_name=_("description in Russian"),
+    )
+    description_kk = TextField(
+        blank=True,
+        default="",
+        verbose_name=_("description in Kazakh"),
     )
 
     class Meta:
         """Meta class for Niche."""
 
-        verbose_name = "niche"
-        verbose_name_plural = "niches"
+        verbose_name = _("niche")
+        verbose_name_plural = _("niches")
         ordering = ("name",)
         constraints = [
             UniqueConstraint(
@@ -215,6 +248,12 @@ class Niche(AbstractBaseModel):
         """Return the niche name."""
         return self.name
 
+    def get_translated(self, field_name: str) -> str:
+        """Name or description in the active language. English if it is empty."""
+        language: str = get_language() or "en"
+        value: str = getattr(self, f"{field_name}_{language}", "")
+        return value or getattr(self, field_name)
+
 
 class BusinessProfile(AbstractBaseModel):
     """Extra information about a user with the business role."""
@@ -226,34 +265,34 @@ class BusinessProfile(AbstractBaseModel):
         to=settings.AUTH_USER_MODEL,
         on_delete=PROTECT,
         related_name="business_profile",
-        verbose_name="user",
+        verbose_name=_("user"),
     )
     company_name = CharField(
         max_length=COMPANY_NAME_MAX_LEN,
-        verbose_name="company name",
+        verbose_name=_("company name"),
     )
     description = TextField(
         blank=True,
         default="",
-        verbose_name="description",
+        verbose_name=_("description"),
     )
     website = URLField(
         blank=True,
         default="",
-        verbose_name="website",
+        verbose_name=_("website"),
     )
     city = CharField(
         max_length=CITY_MAX_LEN,
         blank=True,
         default="",
-        verbose_name="city",
+        verbose_name=_("city"),
     )
 
     class Meta:
         """Meta class for BusinessProfile."""
 
-        verbose_name = "business profile"
-        verbose_name_plural = "business profiles"
+        verbose_name = _("business profile")
+        verbose_name_plural = _("business profiles")
         ordering = ("company_name",)
 
     def __str__(self) -> str:
@@ -264,7 +303,7 @@ class BusinessProfile(AbstractBaseModel):
         """Allow this profile only for a user with the business role."""
         if self.user_id and self.user.role != UserRole.BUSINESS:
             raise ValidationError(
-                {"user": "This user is not a business."},
+                {"user": _("This user is not a business.")},
             )
 
 
@@ -280,43 +319,43 @@ class BloggerProfile(AbstractBaseModel):
         to=settings.AUTH_USER_MODEL,
         on_delete=PROTECT,
         related_name="blogger_profile",
-        verbose_name="user",
+        verbose_name=_("user"),
     )
     nickname = CharField(
         max_length=NICKNAME_MAX_LEN,
-        verbose_name="nickname",
-        help_text="Public name of the blogger on the platform.",
+        verbose_name=_("nickname"),
+        help_text=_("Public name of the blogger on the platform."),
     )
     bio = TextField(
         blank=True,
         default="",
-        verbose_name="bio",
+        verbose_name=_("bio"),
     )
     city = CharField(
         max_length=CITY_MAX_LEN,
         blank=True,
         default="",
-        verbose_name="city",
+        verbose_name=_("city"),
     )
     niches = ManyToManyField(
         to="users.Niche",
         blank=True,
         related_name="bloggers",
-        verbose_name="niches",
+        verbose_name=_("niches"),
     )
     price_per_post = DecimalField(
         max_digits=PRICE_MAX_DIGITS,
         decimal_places=PRICE_DECIMAL_PLACES,
         default=Decimal("0.00"),
-        verbose_name="price per post",
-        help_text="Price in KZT the blogger asks for one post.",
+        verbose_name=_("price per post"),
+        help_text=_("Price in KZT the blogger asks for one post."),
     )
 
     class Meta:
         """Meta class for BloggerProfile."""
 
-        verbose_name = "blogger profile"
-        verbose_name_plural = "blogger profiles"
+        verbose_name = _("blogger profile")
+        verbose_name_plural = _("blogger profiles")
         ordering = ("nickname",)
         constraints = [
             UniqueConstraint(
@@ -338,7 +377,7 @@ class BloggerProfile(AbstractBaseModel):
         """Allow this profile only for a user with the blogger role."""
         if self.user_id and self.user.role != UserRole.BLOGGER:
             raise ValidationError(
-                {"user": "This user is not a blogger."},
+                {"user": _("This user is not a blogger.")},
             )
 
 
@@ -352,38 +391,38 @@ class SocialAccount(AbstractBaseModel):
         to="users.BloggerProfile",
         on_delete=PROTECT,
         related_name="social_accounts",
-        verbose_name="blogger",
+        verbose_name=_("blogger"),
     )
     platform = CharField(
         max_length=PLATFORM_MAX_LEN,
         choices=SocialPlatform,
-        verbose_name="platform",
+        verbose_name=_("platform"),
     )
     username = CharField(
         max_length=USERNAME_MAX_LEN,
-        verbose_name="username",
-        help_text="Account name without the @ sign.",
+        verbose_name=_("username"),
+        help_text=_("Account name without the @ sign."),
     )
     profile_url = URLField(
         blank=True,
         default="",
-        verbose_name="profile url",
+        verbose_name=_("profile url"),
     )
     followers_count = PositiveIntegerField(
         default=0,
-        verbose_name="followers count",
+        verbose_name=_("followers count"),
     )
     is_verified = BooleanField(
         default=False,
-        verbose_name="is verified",
-        help_text="The blogger proved that the account belongs to them.",
+        verbose_name=_("is verified"),
+        help_text=_("The blogger proved that the account belongs to them."),
     )
 
     class Meta:
         """Meta class for SocialAccount."""
 
-        verbose_name = "social account"
-        verbose_name_plural = "social accounts"
+        verbose_name = _("social account")
+        verbose_name_plural = _("social accounts")
         ordering = ("-followers_count",)
         constraints = [
             UniqueConstraint(

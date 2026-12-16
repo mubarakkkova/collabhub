@@ -1,8 +1,8 @@
 """Secrets from .env and settings of third-party libraries."""
 
 from datetime import timedelta
-from celery.schedules import crontab
 
+from celery.schedules import crontab
 from decouple import config
 
 SECRET_KEY: str = config("COLLAB_SECRET_KEY", cast=str)
@@ -17,8 +17,18 @@ REST_FRAMEWORK = {
         "rest_framework_simplejwt.authentication.JWTAuthentication",
     ),
     "DEFAULT_PERMISSION_CLASSES": ("rest_framework.permissions.IsAuthenticated",),
-    "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
+    "DEFAULT_PAGINATION_CLASS": "apps.abstracts.pagination.CustomPageNumberPagination",
     "PAGE_SIZE": 10,
+    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+}
+
+# --------- DRF SPECTACULAR (Swagger) -----------
+
+SPECTACULAR_SETTINGS = {
+    "TITLE": "CollabHub API",
+    "DESCRIPTION": "Businesses find bloggers, agree on contracts and track posts.",
+    "VERSION": "1.0.0",
+    "SERVE_INCLUDE_SCHEMA": False,
 }
 
 # --------SIMPLE JWT--------------------
@@ -49,10 +59,26 @@ CELERY_ACCEPT_CONTENT = ["json"]
 CELERY_TASK_SERIALIZER = "json"
 CELERY_RESULT_SERIALIZER = "json"
 CELERY_BEAT_SCHEDULE = {
+    "users-cleanup-unverified-users": {
+        "task": "users.cleanup_unverified_users",
+        "schedule": crontab(hour=3, minute=0),
+    },
     "collaborations-expire-stale": {
         "task": "collaborations.expire_stale_collaborations",
         "schedule": crontab(hour=3, minute=10),
-    }
+    },
+    "deliverables-snapshot-stats": {
+        "task": "deliverables.snapshot_deliverable_stats",
+        "schedule": crontab(hour=3, minute=30),
+    },
+    "close-expired-campaigns-every-night": {
+        "task": "campaigns.close_expired_campaigns",
+        "schedule": crontab(hour=4, minute=0),
+    },
+    "contracts-remind-deadlines": {
+        "task": "contracts.remind_contract_deadlines",
+        "schedule": crontab(hour=9, minute=0),
+    },
 }
 
 

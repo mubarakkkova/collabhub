@@ -1,0 +1,1751 @@
+{
+  "info": {
+    "_postman_id": "a1b2c3d4-e5f6-4789-abcd-1234567890ab",
+    "name": "CollabHub users",
+    "description": "Postman-коллекция для модуля users. Токены access и refresh после login/verify-email крч вставьте вручную во вкладку Variables коллекции.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "host",
+      "value": "http://127.0.0.1:8000",
+      "type": "string"
+    },
+    {
+      "key": "base",
+      "value": "http://127.0.0.1:8000/api/users/v1",
+      "type": "string"
+    },
+    {
+      "key": "access",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "refresh",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "admin_access",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "user_id",
+      "value": "2",
+      "type": "string"
+    },
+    {
+      "key": "niche_id",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "business_profile_id",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "blogger_profile_id",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "social_account_id",
+      "value": "1",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Demo (Защита)",
+      "description": "Цепочка для показа на защите (шаг 8.1). Запускать по порядку 1 -> 12.",
+      "item": [
+        {
+          "name": "01. Register (kk) -> 201",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/auth/register",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "auth",
+                "register"
+              ]
+            },
+            "description": "Ожидаем 201 и письмо на казахском в окне Celery worker.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"demo@collabhub.kz\",\n  \"full_name\": \"Demo Blogger\",\n  \"role\": \"blogger\",\n  \"password\": \"StrongPass123!\",\n  \"preferred_language\": \"kk\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "02. Login before verify -> 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "kk",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/auth/login",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Ожидаем 400: до подтверждения почты аккаунт неактивен.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"demo@collabhub.kz\",\n  \"password\": \"StrongPass123!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "03. Verify email -> 200",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/auth/verify-email",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "auth",
+                "verify-email"
+              ]
+            },
+            "description": "Вставьте 6-значный код из окна worker. Ожидаем 200.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"demo@collabhub.kz\",\n  \"code\": \"000000\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "04. Login -> 200 (save tokens)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/auth/login",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Ожидаем 200. Скопируйте access и refresh в Variables коллекции.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"demo@collabhub.kz\",\n  \"password\": \"StrongPass123!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "05. Me (kk) -> 200",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "JWT {{access}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/auth/me",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "auth",
+                "me"
+              ]
+            },
+            "description": "Ожидаем 200, preferred_language: kk, is_email_verified: true."
+          },
+          "response": []
+        },
+        {
+          "name": "06. Change language to ru -> 200",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "JWT {{access}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/auth/me/language",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "auth",
+                "me",
+                "language"
+              ]
+            },
+            "description": "Ожидаем 200 и ответ на русском: Язык изменён.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"preferred_language\": \"ru\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "07. Business profile 99 -> 404 (ru)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "JWT {{access}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/business-profiles/99",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "business-profiles",
+                "99"
+              ]
+            },
+            "description": "Ожидаем 404 на русском языке."
+          },
+          "response": []
+        },
+        {
+          "name": "08. Another user -> 403 (ru)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "JWT {{access}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/users/1",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "users",
+                "1"
+              ]
+            },
+            "description": "Ожидаем 403 на русском (чужой пользователь)."
+          },
+          "response": []
+        },
+        {
+          "name": "09. Another user without auth -> 401 (en)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base}}/users/1",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "users",
+                "1"
+              ]
+            },
+            "description": "Без токена и Accept-Language: ожидаем 401 на английском."
+          },
+          "response": []
+        },
+        {
+          "name": "10. Logout -> 200",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "JWT {{access}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/auth/logout",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "auth",
+                "logout"
+              ]
+            },
+            "description": "Делаем ДО шага 12 (rate limit). Ожидаем 200.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refresh\": \"{{refresh}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "11. Refresh after logout -> 401",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{host}}/api/token/refresh/",
+              "host": [
+                "{{host}}"
+              ],
+              "path": [
+                "api",
+                "token",
+                "refresh",
+                ""
+              ]
+            },
+            "description": "Ожидаем 401: refresh в чёрном списке Redis.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refresh\": \"{{refresh}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "12. Login wrong password x6 -> 429",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/auth/login",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Отправьте 6 раз подряд: 1-5 дадут 400, 6-й даст 429 и заголовок Retry-After.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"demo@collabhub.kz\",\n  \"password\": \"wrong\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/auth/register",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "auth",
+                "register"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"aliya@kbtu.kz\",\n  \"full_name\": \"Aliya\",\n  \"role\": \"blogger\",\n  \"password\": \"StrongPass123\",\n  \"preferred_language\": \"ru\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Verify Email",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/auth/verify-email",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "auth",
+                "verify-email"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"aliya@kbtu.kz\",\n  \"code\": \"000000\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Resend Code",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/auth/resend-code",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "auth",
+                "resend-code"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"aliya@kbtu.kz\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/auth/login",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"aliya@kbtu.kz\",\n  \"password\": \"StrongPass123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Refresh Token",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{host}}/api/token/refresh/",
+              "host": [
+                "{{host}}"
+              ],
+              "path": [
+                "api",
+                "token",
+                "refresh",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refresh\": \"{{refresh}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "JWT {{access}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/auth/logout",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "auth",
+                "logout"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refresh\": \"{{refresh}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Password Reset",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/auth/password-reset",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "auth",
+                "password-reset"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"aliya@kbtu.kz\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Password Reset Confirm",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/auth/password-reset/confirm",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "auth",
+                "password-reset",
+                "confirm"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"aliya@kbtu.kz\",\n  \"code\": \"000000\",\n  \"new_password\": \"NewStrongPass456\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Me (Get)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "JWT {{access}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/auth/me",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "auth",
+                "me"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Me (Update)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "JWT {{access}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/auth/me",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "auth",
+                "me"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"full_name\": \"Aliya B.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Me Language",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "JWT {{access}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/auth/me/language",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "auth",
+                "me",
+                "language"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"preferred_language\": \"ru\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Users",
+      "item": [
+        {
+          "name": "List Users (Admin)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "JWT {{admin_access}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/users",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "users"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Retrieve User",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "JWT {{access}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/users/{{user_id}}",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "users",
+                "{{user_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update User",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "JWT {{access}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/users/{{user_id}}",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "users",
+                "{{user_id}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"full_name\": \"Updated Name\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete User (Soft)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "JWT {{access}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/users/{{user_id}}",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "users",
+                "{{user_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Block User (Admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "JWT {{admin_access}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/users/{{user_id}}/block",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "users",
+                "{{user_id}}",
+                "block"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Unblock User (Admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "JWT {{admin_access}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/users/{{user_id}}/unblock",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "users",
+                "{{user_id}}",
+                "unblock"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Niches",
+      "item": [
+        {
+          "name": "List Niches",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "JWT {{access}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/niches",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "niches"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Niche (Admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "JWT {{admin_access}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/niches",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "niches"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Travel\",\n  \"name_ru\": \"Путешествия\",\n  \"name_kk\": \"Саяхат\",\n  \"slug\": \"travel\",\n  \"description\": \"Trips and hotels\",\n  \"description_ru\": \"Поездки и отели\",\n  \"description_kk\": \"Сапарлар мен қонақүйлер\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Retrieve Niche",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "JWT {{access}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/niches/{{niche_id}}",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "niches",
+                "{{niche_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Niche (Admin)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "JWT {{admin_access}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/niches/{{niche_id}}",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "niches",
+                "{{niche_id}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name_ru\": \"Еда\",\n  \"name_kk\": \"Тағам\",\n  \"description_ru\": \"Рестораны, кафе, рецепты.\",\n  \"description_kk\": \"Мейрамханалар, кафелер, рецептер.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Niche (Admin)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "JWT {{admin_access}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/niches/{{niche_id}}",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "niches",
+                "{{niche_id}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Profiles",
+      "item": [
+        {
+          "name": "List Business Profiles",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "JWT {{access}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/business-profiles",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "business-profiles"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Business Profile",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "JWT {{access}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/business-profiles",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "business-profiles"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"company_name\": \"Coffee Point\",\n  \"description\": \"Specialty coffee shop\",\n  \"website\": \"https://coffeepoint.kz\",\n  \"city\": \"Almaty\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "My Business Profile",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "JWT {{access}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/business-profiles/me",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "business-profiles",
+                "me"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Retrieve Business Profile",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "JWT {{access}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/business-profiles/{{business_profile_id}}",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "business-profiles",
+                "{{business_profile_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Business Profile",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "JWT {{access}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/business-profiles/{{business_profile_id}}",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "business-profiles",
+                "{{business_profile_id}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"city\": \"Astana\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Business Profile",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "JWT {{access}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/business-profiles/{{business_profile_id}}",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "business-profiles",
+                "{{business_profile_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List Blogger Profiles",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "JWT {{access}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/blogger-profiles",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "blogger-profiles"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Blogger Profile",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "JWT {{access}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/blogger-profiles",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "blogger-profiles"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nickname\": \"aruzhan.eats\",\n  \"bio\": \"Food blogger from Almaty\",\n  \"city\": \"Almaty\",\n  \"price_per_post\": \"50000\",\n  \"niches\": [\n    1,\n    2\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "My Blogger Profile",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "JWT {{access}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/blogger-profiles/me",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "blogger-profiles",
+                "me"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Search Bloggers",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "JWT {{access}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/blogger-profiles/search?niche=2&city=Almaty&price_min=10000&price_max=100000&min_followers=1000",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "blogger-profiles",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "niche",
+                  "value": "2"
+                },
+                {
+                  "key": "city",
+                  "value": "Almaty"
+                },
+                {
+                  "key": "price_min",
+                  "value": "10000"
+                },
+                {
+                  "key": "price_max",
+                  "value": "100000"
+                },
+                {
+                  "key": "min_followers",
+                  "value": "1000"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Retrieve Blogger Profile",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "JWT {{access}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/blogger-profiles/{{blogger_profile_id}}",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "blogger-profiles",
+                "{{blogger_profile_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Blogger Profile",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "JWT {{access}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/blogger-profiles/{{blogger_profile_id}}",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "blogger-profiles",
+                "{{blogger_profile_id}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bio\": \"Updated bio\",\n  \"price_per_post\": \"55000\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Set Blogger Niches",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "JWT {{access}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/blogger-profiles/{{blogger_profile_id}}/niches",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "blogger-profiles",
+                "{{blogger_profile_id}}",
+                "niches"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"niches\": [\n    1,\n    2\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Blogger Profile",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "JWT {{access}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/blogger-profiles/{{blogger_profile_id}}",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "blogger-profiles",
+                "{{blogger_profile_id}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Social accounts",
+      "item": [
+        {
+          "name": "List Social Accounts",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "JWT {{access}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/social-accounts",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "social-accounts"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Social Account",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "JWT {{access}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/social-accounts",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "social-accounts"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"platform\": \"instagram\",\n  \"username\": \"aruzhan.eats\",\n  \"profile_url\": \"https://instagram.com/aruzhan.eats\",\n  \"followers_count\": 12000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Retrieve Social Account",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "JWT {{access}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/social-accounts/{{social_account_id}}",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "social-accounts",
+                "{{social_account_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Social Account",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "JWT {{access}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/social-accounts/{{social_account_id}}",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "social-accounts",
+                "{{social_account_id}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"followers_count\": 13000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Social Account",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "JWT {{access}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/social-accounts/{{social_account_id}}",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "social-accounts",
+                "{{social_account_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Verify Social Account (Admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "JWT {{admin_access}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/social-accounts/{{social_account_id}}/verify",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "social-accounts",
+                "{{social_account_id}}",
+                "verify"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
