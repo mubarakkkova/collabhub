@@ -609,9 +609,7 @@ class BusinessProfileDestroyTests(ProfilesBaseTestCase):
         """There is nothing to delete."""
         self.login(self.business)
 
-        response = self.client.delete(
-            reverse("business-profile-detail", args=[999999])
-        )
+        response = self.client.delete(reverse("business-profile-detail", args=[999999]))
 
         self.assertEqual(response.status_code, HTTP_404_NOT_FOUND)
 
@@ -897,9 +895,7 @@ class SocialAccountDestroyTests(ProfilesBaseTestCase):
         """There is nothing to delete."""
         self.login(self.blogger)
 
-        response = self.client.delete(
-            reverse("social-account-detail", args=[999999])
-        )
+        response = self.client.delete(reverse("social-account-detail", args=[999999]))
 
         self.assertEqual(response.status_code, HTTP_404_NOT_FOUND)
 
