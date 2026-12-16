@@ -33,6 +33,14 @@ class Command(BaseCommand):
     MIN_PRICE = 20_000
     MAX_PRICE = 500_000
 
+    ACCEPTED_EVERY = 3  # every 3rd one is accepted: comyracts are built  from them
+
+    def pick_status(self, index: int) -> str:
+        """Every 3rd collaboration is accepted, the others get a random status."""
+        if index % self.ACCEPTED_EVERY == 0:
+            return CollaborationStatus.ACCEPTED
+        return random.choice(CollaborationStatus.values)
+
     def add_arguments(self, parser: CommandParser) -> None:
         parser.add_argument(
             "count",
@@ -46,7 +54,7 @@ class Command(BaseCommand):
         if count <= 0:
             raise CommandError("count must be greater than 0.")
 
-        campaigns: list[Campaign] = list(Campaign.objects.all())
+        campaigns: list[Campaign] = list(Campaign.objects.alive())
         bloggers: list[Any] = list(
             get_user_model().objects.filter(role=UserRole.BLOGGER)
         )
@@ -80,9 +88,9 @@ class Command(BaseCommand):
                 offered_price=Decimal(
                     random.randint(self.MIN_PRICE, self.MAX_PRICE) // 1000 * 1000
                 ),
-                status=random.choice(CollaborationStatus.values),
+                status=self.pick_status(index),
             )
-            for campaign, blogger in free_pairs[:count]
+            for index, (campaign, blogger) in enumerate(free_pairs[:count])
         ]
         # bulk_create does NOT call save(), so the history is created by hand.
         Collaboration.objects.bulk_create(collaborations)
