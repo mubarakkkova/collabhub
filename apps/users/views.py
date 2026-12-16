@@ -12,7 +12,6 @@ from django.utils.translation import gettext_lazy as _
 
 # Django REST Framework
 from rest_framework.decorators import action
-from rest_framework.pagination import PageNumberPagination
 from rest_framework.permissions import (
     AllowAny,
     BasePermission,
@@ -38,6 +37,7 @@ from apps.abstracts.decorators import (
 )
 from apps.abstracts.middleware import USER_LANGUAGE_KEY, USER_LANGUAGE_TIMEOUT
 from apps.abstracts.mixins import DRFResponseMixin
+from apps.abstracts.pagination import CustomPageNumberPagination
 from apps.abstracts.ratelimit import rate_limit
 from apps.users.models import (
     BloggerProfile,
@@ -65,9 +65,11 @@ from apps.users.serializers import (
     BloggerSearchSerializer,
     BusinessProfileCreateSerializer,
     BusinessProfileDetailSerializer,
+    BusinessProfileFilterSerializer,
     BusinessProfileListSerializer,
     BusinessProfileUpdateSerializer,
     CustomUserDetailSerializer,
+    CustomUserFilterSerializer,
     CustomUserListSerializer,
     CustomUserMeSerializer,
     CustomUserUpdateSerializer,
@@ -83,6 +85,7 @@ from apps.users.serializers import (
     RegisterSerializer,
     SocialAccountCreateSerializer,
     SocialAccountDetailSerializer,
+    SocialAccountFilterSerializer,
     SocialAccountListSerializer,
     SocialAccountUpdateSerializer,
     VerifyEmailSerializer,
@@ -328,15 +331,28 @@ class UserViewSet(DRFResponseMixin, ViewSet):
         if self.action == "list":
             return [IsAdminUser()]
         return super().get_permissions()
-
+    @validate_serializer_data(serializer_class=CustomUserFilterSerializer)
     def list(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
-        """All users that are not deleted, page by page."""
+        """All users that are not deleted, ?role=&is_active=&search=."""
+        filters: dict[str, Any] = kwargs["validated_data"]
+        users: QuerySet[CustomUser] = self.queryset.all()
+
+        if "role" in filters:
+            users = users.filter(role=filters["role"])
+        if filters.get("is_active") is not None:
+            users = users.filter(is_active=filters["is_active"])
+        if "search" in filters:
+            users = users.filter(
+                Q(email__icontains=filters["search"])
+                | Q(full_name__icontains=filters["search"])
+            )
+
         return self.get_drf_response(
             request=request,
-            data=self.queryset.all(),
+            data=users,
             serializer_class=CustomUserListSerializer,
             many=True,
-            paginator=PageNumberPagination(),
+            paginator=CustomPageNumberPagination(),
         )
 
     @find_queryset_object_by_query_pk(queryset=queryset, entity_name=_("User"))
@@ -497,14 +513,26 @@ class BusinessProfileViewSet(DRFResponseMixin, ViewSet):
             return [IsAuthenticated(), (IsProfileOwner | IsAdminUser)()]
         return super().get_permissions()
 
+    @validate_serializer_data(serializer_class=BusinessProfileFilterSerializer)
     def list(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
-        """All business profiles, page by page."""
+        """All business profiles: ?city=&search="""
+        filters: dict[str, Any] = kwargs["validated_data"]
+        profiles: QuerySet[BusinessProfile] = self.queryset.all()
+
+        if "city" in filters:
+            profiles = profiles.filter(city__iexact=filters["city"])
+        if "search" in filters:
+            profiles = profiles.filter(
+                Q(company_name__icontains=filters["search"])
+                | Q(description__icontains=filters["search"])
+            )
+
         return self.get_drf_response(
             request=request,
-            data=self.queryset.all(),
+            data=profiles,
             serializer_class=BusinessProfileListSerializer,
             many=True,
-            paginator=PageNumberPagination(),
+            paginator=CustomPageNumberPagination(),
         )
 
     @validate_serializer_data(serializer_class=BusinessProfileCreateSerializer)
@@ -607,7 +635,7 @@ class BloggerProfileViewSet(DRFResponseMixin, ViewSet):
             data=self.queryset.all(),
             serializer_class=BloggerProfileListSerializer,
             many=True,
-            paginator=PageNumberPagination(),
+            paginator=CustomPageNumberPagination(),
         )
 
     @validate_serializer_data(serializer_class=BloggerProfileCreateSerializer)
@@ -696,7 +724,7 @@ class BloggerProfileViewSet(DRFResponseMixin, ViewSet):
             data=bloggers,
             serializer_class=BloggerProfileListSerializer,
             many=True,
-            paginator=PageNumberPagination(),
+            paginator=CustomPageNumberPagination(),
         )
 
     @action(methods=("PUT",), detail=True, url_path="niches", url_name="niches")
@@ -727,14 +755,25 @@ class SocialAccountViewSet(DRFResponseMixin, ViewSet):
             return [IsAuthenticated(), (IsProfileOwner | IsAdminUser)()]
         return super().get_permissions()
 
+    @validate_serializer_data(serializer_class=SocialAccountFilterSerializer)
     def list(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
-        """All social accounts, page by page."""
+        """All social accounts: ?platform=&is_verified=&blogger="""
+        filters: dict[str, Any] = kwargs["validated_data"]
+        accounts: QuerySet[SocialAccount] = self.queryset.all()
+
+        if "platform" in filters:
+            accounts = accounts.filter(platform=filters["platform"])
+        if filters.get("is_verified") is not None:
+            accounts = accounts.filter(is_verified=filters["is_verified"])
+        if "blogger" in filters:
+            accounts = accounts.filter(blogger_id=filters["blogger"])
+
         return self.get_drf_response(
             request=request,
-            data=self.queryset.all(),
+            data=accounts,
             serializer_class=SocialAccountListSerializer,
             many=True,
-            paginator=PageNumberPagination(),
+            paginator=CustomPageNumberPagination(),
         )
 
     @validate_serializer_data(serializer_class=SocialAccountCreateSerializer)
