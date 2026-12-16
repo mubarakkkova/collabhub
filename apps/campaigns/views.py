@@ -8,7 +8,6 @@ from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db.models import Avg, Count, OuterRef, Q, QuerySet, Subquery, Sum
 from django.db.models.functions import Coalesce
 from rest_framework.decorators import action
-from rest_framework.pagination import PageNumberPagination
 from rest_framework.permissions import AllowAny, BasePermission
 from rest_framework.request import Request as DRFRequest
 from rest_framework.response import Response as DRFResponse
@@ -25,6 +24,7 @@ from apps.abstracts.decorators import (
     validate_serializer_data,
 )
 from apps.abstracts.mixins import DRFResponseMixin
+from apps.abstracts.pagination import CustomPageNumberPagination
 from apps.abstracts.ratelimit import rate_limit
 from apps.campaigns.models import Campaign, CampaignStatus
 from apps.campaigns.permissions import (
@@ -62,7 +62,6 @@ ALLOWED_ORDERING = (
     "end_date",
     "-end_date",
 )
-MAX_PAGE_SIZE = 100
 TOP_POSTS_LIMIT = 3
 RECOMMENDED_LIMIT = 20
 CPM_BASE = 1000
@@ -93,12 +92,9 @@ class CampaignViewSet(DRFResponseMixin, ViewSet):
         classes = self.permissions_by_action.get(self.action, self.permission_classes)
         return [permission() for permission in classes]
 
-    def get_paginator(self) -> PageNumberPagination:
-        """A paginator where the client may ask for another page size."""
-        paginator = PageNumberPagination()
-        paginator.page_size_query_param = "page_size"
-        paginator.max_page_size = MAX_PAGE_SIZE
-        return paginator
+    def get_paginator(self) -> CustomPageNumberPagination:
+        """The paginator of the whole project."""
+        return CustomPageNumberPagination()
 
     def get_base_queryset(self) -> QuerySet:
         """Every living campaign with its business and niche already joined."""
