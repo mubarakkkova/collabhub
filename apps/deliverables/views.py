@@ -8,7 +8,6 @@ from django.db.models import F, Q, QuerySet, Window
 from django.db.models.functions import Lag
 from django.utils.translation import gettext_lazy as _
 from rest_framework.decorators import action
-from rest_framework.pagination import PageNumberPagination
 from rest_framework.permissions import BasePermission, IsAdminUser, IsAuthenticated
 from rest_framework.request import Request as DRFRequest
 from rest_framework.response import Response as DRFResponse
@@ -24,6 +23,7 @@ from apps.abstracts.decorators import (
     validate_serializer_data,
 )
 from apps.abstracts.mixins import DRFResponseMixin
+from apps.abstracts.pagination import CustomPageNumberPagination
 from apps.abstracts.ratelimit import rate_limit
 from apps.contracts.models import Contract, ContractStatus
 from apps.deliverables.cache import (
@@ -102,7 +102,7 @@ class DeliverableViewSet(DRFResponseMixin, ViewSet):
             data=deliverables,
             serializer_class=DeliverableListSerializer,
             many=True,
-            paginator=PageNumberPagination(),
+            paginator=CustomPageNumberPagination(),
         )
 
     @rate_limit(scope="user", limit=10, period="minute")
@@ -272,7 +272,7 @@ class ReviewViewSet(DRFResponseMixin, ViewSet):
             data=reviews,
             serializer_class=ReviewListSerializer,
             many=True,
-            paginator=PageNumberPagination(),
+            paginator=CustomPageNumberPagination(),
         )
 
     @rate_limit(scope="user", limit=5, period="minute")
@@ -350,7 +350,7 @@ class SnapshotViewSet(DRFResponseMixin, ViewSet):
             data=snapshots,
             serializer_class=SnapshotSerializer,
             many=True,
-            paginator=PageNumberPagination(),
+            paginator=CustomPageNumberPagination(),
         )
 
     @validate_serializer_data(serializer_class=SnapshotSerializer)
