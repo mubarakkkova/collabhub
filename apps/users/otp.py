@@ -23,7 +23,7 @@ def get_attempts_key(purpose: str, email: str) -> str:
 
 def create_otp(purpose: str, email: str) -> str:
     """Making the new 6-digit code and saving it in redis"""
-    code: str = str(secrets.randbelow(10 * OTP_LENGTH)).zfill(OTP_LENGTH)
+    code: str = str(secrets.randbelow(10**OTP_LENGTH)).zfill(OTP_LENGTH)
     cache.set(get_otp_key(purpose, email), code, OTP_TIMEOUT)
     cache.delete(get_attempts_key(purpose, email))
     return code
