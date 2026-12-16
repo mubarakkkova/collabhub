@@ -4,14 +4,15 @@ from typing import Any
 
 from django.core.cache import cache
 from django.db import transaction
-from django.db.models import Q, QuerySet
+from django.db.models import Count, Prefetch, Q, QuerySet
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
+from drf_spectacular.utils import extend_schema, inline_serializer
 from rest_framework.decorators import action
-from rest_framework.pagination import PageNumberPagination
 from rest_framework.permissions import BasePermission, IsAdminUser
 from rest_framework.request import Request as DRFRequest
 from rest_framework.response import Response as DRFResponse
+from rest_framework.serializers import IntegerField
 from rest_framework.status import (
     HTTP_201_CREATED,
     HTTP_204_NO_CONTENT,
@@ -24,6 +25,7 @@ from apps.abstracts.decorators import (
     validate_serializer_data,
 )
 from apps.abstracts.mixins import DRFResponseMixin
+from apps.abstracts.pagination import CustomPageNumberPagination
 from apps.abstracts.ratelimit import rate_limit
 from apps.collaborations.cache import (
     HISTORY_TIMEOUT,
@@ -53,6 +55,7 @@ from apps.collaborations.serializers import (
     CollaborationListSerializer,
     CollaborationRejectSerializer,
     CollaborationUpdateSerializer,
+    StatusHistoryFilterSerializer,
     StatusHistorySerializer,
 )
 from apps.collaborations.tasks import (
@@ -62,30 +65,52 @@ from apps.collaborations.tasks import (
 )
 from apps.users.permissions import IsBlogger, IsBusiness
 
+COLLABORATION_NAME = gettext_lazy("Collaboration")
+HISTORY_NAME = gettext_lazy("Status history")
+
+ALIVE_HISTORY: QuerySet = CollaborationStatusHistory.objects.alive().order_by(
+    "created_at",
+)
 COLLABORATIONS: QuerySet = Collaboration.objects.alive().select_related(
     "campaign",
     "blogger",
 )
-COLLABORATION_NAME = gettext_lazy("Collaboration")
-HISTORY_NAME = gettext_lazy("Status history")
+COLLABORATION_DETAILS: QuerySet = COLLABORATIONS.prefetch_related(
+    Prefetch("status_history", queryset=ALIVE_HISTORY),
+)
 HISTORY: QuerySet = CollaborationStatusHistory.objects.alive().select_related(
     "collaboration__campaign",
 )
 
 
+def with_status_changes(queryset: QuerySet) -> QuerySet:
+    """Add status_changes: how many history rows each collaboration has."""
+    return queryset.annotate(
+        status_changes=Count(
+            "status_history",
+            filter=Q(status_history__deleted_at__isnull=True),
+        ),
+    )
+
+
 def apply_filters(queryset: QuerySet, filters: dict[str, Any]) -> QuerySet:
-    """Filter a list by ?status= and ?campaign= if they are given."""
+    """Filter and sort a list by the checked query params."""
     if filters.get("status"):
         queryset = queryset.filter(status=filters["status"])
     if filters.get("campaign"):
         queryset = queryset.filter(campaign_id=filters["campaign"])
-    return queryset
+    if filters.get("min_price") is not None:
+        queryset = queryset.filter(offered_price__gte=filters["min_price"])
+    if filters.get("max_price") is not None:
+        queryset = queryset.filter(offered_price__lte=filters["max_price"])
+    return queryset.order_by(filters.get("ordering") or "-created_at")
 
 
 class CollaborationViewSet(DRFResponseMixin, ViewSet):
     """Applications of bloggers to campaigns."""
 
-    pagination_class = PageNumberPagination
+    queryset = COLLABORATIONS
+    pagination_class = CustomPageNumberPagination
 
     def get_permissions(self) -> list[BasePermission]:
         """Permissions of the standard methods. Actions set their own."""
@@ -105,6 +130,37 @@ class CollaborationViewSet(DRFResponseMixin, ViewSet):
             return COLLABORATIONS.all()
         return COLLABORATIONS.filter(Q(blogger=user) | Q(campaign__business=user))
 
+    def list_response(self, request: DRFRequest, queryset: QuerySet) -> DRFResponse:
+        """One page of a list with the number of status changes."""
+        return self.get_drf_response(
+            request=request,
+            data=with_status_changes(queryset),
+            serializer_class=CollaborationListSerializer,
+            many=True,
+            paginator=self.pagination_class(),
+        )
+
+    def detail_response(
+        self,
+        request: DRFRequest,
+        collaboration_id: int,
+        status_code: int | None = None,
+    ) -> DRFResponse:
+        """Read the collaboration again with its history and return it."""
+        collaboration: Collaboration = COLLABORATION_DETAILS.get(pk=collaboration_id)
+        if status_code is None:
+            return self.get_drf_response(
+                request=request,
+                data=collaboration,
+                serializer_class=CollaborationDetailSerializer,
+            )
+        return self.get_drf_response(
+            request=request,
+            data=collaboration,
+            serializer_class=CollaborationDetailSerializer,
+            status_code=status_code,
+        )
+
     def change_status(
         self,
         collaboration: Collaboration,
@@ -119,6 +175,11 @@ class CollaborationViewSet(DRFResponseMixin, ViewSet):
 
     # ---------------- CRUD ----------------
 
+    @extend_schema(
+        operation_id="collaborations_list",
+        parameters=[CollaborationFilterSerializer],
+        responses=CollaborationListSerializer(many=True),
+    )
     @validate_serializer_data(CollaborationFilterSerializer)
     def list(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
         """GET collaborations: the list the user is allowed to see."""
@@ -126,15 +187,10 @@ class CollaborationViewSet(DRFResponseMixin, ViewSet):
             self.visible_for(request.user),
             kwargs["validated_data"],
         )
-        return self.get_drf_response(
-            request=request,
-            data=queryset,
-            serializer_class=CollaborationListSerializer,
-            many=True,
-            paginator=self.pagination_class(),
-        )
+        return self.list_response(request, queryset)
 
-    @find_queryset_object_by_query_pk(COLLABORATIONS, COLLABORATION_NAME)
+    @extend_schema(responses=CollaborationDetailSerializer)
+    @find_queryset_object_by_query_pk(COLLABORATION_DETAILS, COLLABORATION_NAME)
     def retrieve(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
         """GET collaborations/<pk>: one collaboration for its participants."""
         collaboration: Collaboration = kwargs["object"]
@@ -145,6 +201,10 @@ class CollaborationViewSet(DRFResponseMixin, ViewSet):
             serializer_class=CollaborationDetailSerializer,
         )
 
+    @extend_schema(
+        request=CollaborationCreateSerializer,
+        responses={201: CollaborationDetailSerializer},
+    )
     @rate_limit(scope="user", limit=10, period="minute")
     @validate_serializer_data(CollaborationCreateSerializer)
     def create(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
@@ -157,26 +217,25 @@ class CollaborationViewSet(DRFResponseMixin, ViewSet):
                 lambda: notify_business_new_collaboration.delay(collaboration.id)
             )
         add_incoming(collaboration.campaign.business_id)
-        return self.get_drf_response(
-            request=request,
-            data=collaboration,
-            serializer_class=CollaborationDetailSerializer,
-            status_code=HTTP_201_CREATED,
-        )
+        return self.detail_response(request, collaboration.id, HTTP_201_CREATED)
 
-    @find_queryset_object_by_query_pk(COLLABORATIONS, "Collaboration")
+    @extend_schema(
+        request=CollaborationUpdateSerializer,
+        responses=CollaborationDetailSerializer,
+    )
+    @find_queryset_object_by_query_pk(COLLABORATIONS, COLLABORATION_NAME)
     @validate_serializer_data(CollaborationUpdateSerializer)
     def update(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
         """PUT collaborations/<pk>: the blogger changes message and price."""
         collaboration: Collaboration = kwargs["object"]
         self.check_object_permissions(request, collaboration)
-        collaboration = kwargs["serializer"].save()
-        return self.get_drf_response(
-            request=request,
-            data=collaboration,
-            serializer_class=CollaborationDetailSerializer,
-        )
+        kwargs["serializer"].save()
+        return self.detail_response(request, collaboration.id)
 
+    @extend_schema(
+        request=CollaborationUpdateSerializer,
+        responses=CollaborationDetailSerializer,
+    )
     def partial_update(
         self,
         request: DRFRequest,
@@ -186,7 +245,8 @@ class CollaborationViewSet(DRFResponseMixin, ViewSet):
         """PATCH collaborations/<pk>: the same as PUT, fields are optional."""
         return self.update(request, *args, **kwargs)
 
-    @find_queryset_object_by_query_pk(COLLABORATIONS, "Collaboration")
+    @extend_schema(responses={204: None})
+    @find_queryset_object_by_query_pk(COLLABORATIONS, COLLABORATION_NAME)
     def destroy(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
         """DELETE collaborations/<pk>: soft delete by the blogger or an admin."""
         collaboration: Collaboration = kwargs["object"]
@@ -207,6 +267,10 @@ class CollaborationViewSet(DRFResponseMixin, ViewSet):
 
     # ---------------- Change of status ----------------
 
+    @extend_schema(
+        request=CollaborationDecisionSerializer,
+        responses=CollaborationDetailSerializer,
+    )
     @action(
         methods=("POST",),
         detail=True,
@@ -214,7 +278,7 @@ class CollaborationViewSet(DRFResponseMixin, ViewSet):
         permission_classes=(IsCampaignOwnerOfCollaboration, CollaborationIsPending),
     )
     @rate_limit(scope="user", limit=20, period="minute")
-    @find_queryset_object_by_query_pk(COLLABORATIONS, "Collaboration")
+    @find_queryset_object_by_query_pk(COLLABORATIONS, COLLABORATION_NAME)
     @validate_serializer_data(CollaborationDecisionSerializer)
     def accept(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
         """POST collaborations/<pk>/accept: the owner of the campaign accepts."""
@@ -230,12 +294,12 @@ class CollaborationViewSet(DRFResponseMixin, ViewSet):
             transaction.on_commit(
                 lambda: notify_blogger_status_changed.delay(collaboration.id)
             )
-        return self.get_drf_response(
-            request=request,
-            data=collaboration,
-            serializer_class=CollaborationDetailSerializer,
-        )
+        return self.detail_response(request, collaboration.id)
 
+    @extend_schema(
+        request=CollaborationRejectSerializer,
+        responses=CollaborationDetailSerializer,
+    )
     @action(
         methods=("POST",),
         detail=True,
@@ -243,7 +307,7 @@ class CollaborationViewSet(DRFResponseMixin, ViewSet):
         permission_classes=(IsCampaignOwnerOfCollaboration, CollaborationIsPending),
     )
     @rate_limit(scope="user", limit=20, period="minute")
-    @find_queryset_object_by_query_pk(COLLABORATIONS, "Collaboration")
+    @find_queryset_object_by_query_pk(COLLABORATIONS, COLLABORATION_NAME)
     @validate_serializer_data(CollaborationRejectSerializer)
     def reject(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
         """POST collaborations/<pk>/reject: the owner rejects with a reason."""
@@ -258,12 +322,12 @@ class CollaborationViewSet(DRFResponseMixin, ViewSet):
             transaction.on_commit(
                 lambda: notify_blogger_status_changed.delay(collaboration.id)
             )
-        return self.get_drf_response(
-            request=request,
-            data=collaboration,
-            serializer_class=CollaborationDetailSerializer,
-        )
+        return self.detail_response(request, collaboration.id)
 
+    @extend_schema(
+        request=CollaborationDecisionSerializer,
+        responses=CollaborationDetailSerializer,
+    )
     @action(
         methods=("POST",),
         detail=True,
@@ -271,25 +335,26 @@ class CollaborationViewSet(DRFResponseMixin, ViewSet):
         permission_classes=(IsCollaborationBlogger, CollaborationIsPending),
     )
     @rate_limit(scope="user", limit=20, period="minute")
-    @find_queryset_object_by_query_pk(COLLABORATIONS, "Collaboration")
+    @find_queryset_object_by_query_pk(COLLABORATIONS, COLLABORATION_NAME)
     @validate_serializer_data(CollaborationDecisionSerializer)
     def withdraw(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
         """POST collaborations/<pk>/withdraw: the blogger takes it back."""
         collaboration: Collaboration = kwargs["object"]
         self.check_object_permissions(request, collaboration)
-        self.change_status(
-            collaboration,
-            CollaborationStatus.WITHDRAWN,
-            kwargs["validated_data"].get("comment", ""),
-        )
-        return self.get_drf_response(
-            request=request,
-            data=collaboration,
-            serializer_class=CollaborationDetailSerializer,
-        )
+        with transaction.atomic():
+            self.change_status(
+                collaboration,
+                CollaborationStatus.WITHDRAWN,
+                kwargs["validated_data"].get("comment", ""),
+            )
+        return self.detail_response(request, collaboration.id)
 
     # ---------------- Lists for one side ----------------
 
+    @extend_schema(
+        parameters=[CollaborationFilterSerializer],
+        responses=CollaborationListSerializer(many=True),
+    )
     @action(
         methods=("GET",),
         detail=False,
@@ -303,14 +368,12 @@ class CollaborationViewSet(DRFResponseMixin, ViewSet):
             COLLABORATIONS.filter(blogger=request.user),
             kwargs["validated_data"],
         )
-        return self.get_drf_response(
-            request=request,
-            data=queryset,
-            serializer_class=CollaborationListSerializer,
-            many=True,
-            paginator=self.pagination_class(),
-        )
+        return self.list_response(request, queryset)
 
+    @extend_schema(
+        parameters=[CollaborationFilterSerializer],
+        responses=CollaborationListSerializer(many=True),
+    )
     @action(
         methods=("GET",),
         detail=False,
@@ -325,14 +388,14 @@ class CollaborationViewSet(DRFResponseMixin, ViewSet):
             kwargs["validated_data"],
         )
         reset_incoming(request.user.id)
-        return self.get_drf_response(
-            request=request,
-            data=queryset,
-            serializer_class=CollaborationListSerializer,
-            many=True,
-            paginator=self.pagination_class(),
-        )
+        return self.list_response(request, queryset)
 
+    @extend_schema(
+        responses=inline_serializer(
+            name="IncomingCount",
+            fields={"count": IntegerField()},
+        ),
+    )
     @action(
         methods=("GET",),
         detail=False,
@@ -349,6 +412,7 @@ class CollaborationViewSet(DRFResponseMixin, ViewSet):
         """GET collaborations/incoming-count: new applications, from Redis."""
         return DRFResponse(data={"count": get_incoming_count(request.user.id)})
 
+    @extend_schema(responses=StatusHistorySerializer(many=True))
     @action(
         methods=("GET",),
         detail=True,
@@ -356,7 +420,7 @@ class CollaborationViewSet(DRFResponseMixin, ViewSet):
         permission_classes=(IsCollaborationParticipant,),
     )
     @rate_limit(scope="ip", limit=60, period="minute")
-    @find_queryset_object_by_query_pk(COLLABORATIONS, "Collaboration")
+    @find_queryset_object_by_query_pk(COLLABORATIONS, COLLABORATION_NAME)
     def history(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
         """GET collaborations/<pk>/history: status history, cached in Redis."""
         collaboration: Collaboration = kwargs["object"]
@@ -365,20 +429,25 @@ class CollaborationViewSet(DRFResponseMixin, ViewSet):
         key: str = history_key(collaboration.id)
         data: Any = cache.get(key)
         if data is None:
-            rows: QuerySet = collaboration.status_history.filter(
-                deleted_at__isnull=True,
-            )
+            rows: QuerySet = ALIVE_HISTORY.filter(collaboration=collaboration)
             data = StatusHistorySerializer(rows, many=True).data
             cache.set(key, data, HISTORY_TIMEOUT)
         return DRFResponse(data=data)
 
 
-class StatusHistorViewSet(DRFResponseMixin, ViewSet):
+class StatusHistoryViewSet(DRFResponseMixin, ViewSet):
     """CRUD of the status history: participants read, only an admin writes."""
 
+    queryset = HISTORY
     permission_classes = (IsAdminOrParticipantReadOnly,)
-    pagination_class = PageNumberPagination
+    pagination_class = CustomPageNumberPagination
 
+    @extend_schema(
+        operation_id="collaborations_status_history_list",
+        parameters=[StatusHistoryFilterSerializer],
+        responses=StatusHistorySerializer(many=True),
+    )
+    @validate_serializer_data(StatusHistoryFilterSerializer)
     def list(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
         """GET status-history: rows of my collaborations, ?collaboration=."""
         queryset: QuerySet = HISTORY.all()
@@ -388,9 +457,11 @@ class StatusHistorViewSet(DRFResponseMixin, ViewSet):
                 Q(collaboration__blogger=user)
                 | Q(collaboration__campaign__business=user)
             )
-        collaboration_id: str = request.query_params.get("collaboration", "")
-        if collaboration_id.isdigit():
-            queryset = queryset.filter(collaboration_id=collaboration_id)
+        filters: dict[str, Any] = kwargs["validated_data"]
+        if filters.get("collaboration"):
+            queryset = queryset.filter(collaboration_id=filters["collaboration"])
+        if filters.get("new_status"):
+            queryset = queryset.filter(new_status=filters["new_status"])
         return self.get_drf_response(
             request=request,
             data=queryset,
@@ -399,6 +470,7 @@ class StatusHistorViewSet(DRFResponseMixin, ViewSet):
             paginator=self.pagination_class(),
         )
 
+    @extend_schema(responses=StatusHistorySerializer)
     @find_queryset_object_by_query_pk(HISTORY, HISTORY_NAME)
     def retrieve(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
         """GET status-history/<pk>."""
@@ -410,6 +482,10 @@ class StatusHistorViewSet(DRFResponseMixin, ViewSet):
             serializer_class=StatusHistorySerializer,
         )
 
+    @extend_schema(
+        request=StatusHistorySerializer,
+        responses={201: StatusHistorySerializer},
+    )
     @validate_serializer_data(StatusHistorySerializer)
     def create(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
         """POST status-history: an admin adds a row by hand."""
@@ -422,7 +498,8 @@ class StatusHistorViewSet(DRFResponseMixin, ViewSet):
             status_code=HTTP_201_CREATED,
         )
 
-    @find_queryset_object_by_query_pk(HISTORY, "Status history")
+    @extend_schema(request=StatusHistorySerializer, responses=StatusHistorySerializer)
+    @find_queryset_object_by_query_pk(HISTORY, HISTORY_NAME)
     @validate_serializer_data(StatusHistorySerializer)
     def update(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
         """PUT status-history/<pk>: an admin fixes a row."""
@@ -435,6 +512,7 @@ class StatusHistorViewSet(DRFResponseMixin, ViewSet):
             serializer_class=StatusHistorySerializer,
         )
 
+    @extend_schema(request=StatusHistorySerializer, responses=StatusHistorySerializer)
     def partial_update(
         self,
         request: DRFRequest,
@@ -444,7 +522,8 @@ class StatusHistorViewSet(DRFResponseMixin, ViewSet):
         """PATCH status-history/<pk>."""
         return self.update(request, *args, **kwargs)
 
-    @find_queryset_object_by_query_pk(HISTORY, "Status history")
+    @extend_schema(responses={204: None})
+    @find_queryset_object_by_query_pk(HISTORY, HISTORY_NAME)
     def destroy(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
         """DELETE status-history/<pk>: soft delete by an admin."""
         row: CollaborationStatusHistory = kwargs["object"]

@@ -62,7 +62,9 @@ class CollaborationAdmin(ModelAdmin):
         "blogger__full_name",
         "message",
     )
-    search_help_text = "Search by campaign title, blogger email or name, message"
+    search_help_text = gettext_lazy(
+        "Search by campaign title, blogger email or name, message"
+    )
     list_select_related = ("campaign", "blogger")
 
     raw_id_fields = ("campaign", "blogger")

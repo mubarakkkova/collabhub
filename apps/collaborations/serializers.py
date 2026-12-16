@@ -7,6 +7,7 @@ from django.utils.translation import gettext_lazy as _
 from rest_framework.serializers import (
     CharField,
     ChoiceField,
+    DecimalField,
     IntegerField,
     ModelSerializer,
     PrimaryKeyRelatedField,
@@ -22,6 +23,37 @@ from apps.collaborations.models import (
 )
 
 COMMENT_MAX_LENGTH = 500
+PRICE_MAX_DIGITS = 12
+PRICE_DECIMAL_PLACES = 2
+ORDERING_CHOICES = ("created_at", "-created_at", "offered_price", "-offered_price")
+
+
+class CampaignShortSerializer(ModelSerializer):
+    """A campaign inside a collaboration: only what the client needs."""
+
+    class Meta:
+        """Meta class for CampaignShortSerializer."""
+
+        model = Campaign
+        fields = ("id", "title", "platform", "status", "start_date", "end_date")
+
+
+class StatusHistorySerializer(ModelSerializer):
+    """One row of the status history."""
+
+    class Meta:
+        """Meta class for StatusHistorySerializer."""
+
+        model = CollaborationStatusHistory
+        fields = (
+            "id",
+            "collaboration",
+            "old_status",
+            "new_status",
+            "comment",
+            "created_at",
+        )
+        read_only_fields = ("id", "created_at")
 
 
 class CollaborationListSerializer(ModelSerializer):
@@ -30,6 +62,7 @@ class CollaborationListSerializer(ModelSerializer):
     campaign_title = CharField(source="campaign.title", read_only=True)
     blogger_name = CharField(source="blogger.full_name", read_only=True)
     status_display = CharField(source="get_status_display", read_only=True)
+    status_changes = IntegerField(read_only=True)
 
     class Meta:
         """Meta class for CollaborationListSerializer."""
@@ -44,18 +77,38 @@ class CollaborationListSerializer(ModelSerializer):
             "offered_price",
             "status",
             "status_display",
+            "status_changes",
             "created_at",
         )
 
 
-class CollaborationDetailSerializer(CollaborationListSerializer):
-    """Full view of one collaboration."""
+class CollaborationDetailSerializer(ModelSerializer):
+    """Full view of one collaboration with the campaign and the history."""
 
-    class Meta(CollaborationListSerializer.Meta):
+    campaign = CampaignShortSerializer(read_only=True)
+    blogger_name = CharField(source="blogger.full_name", read_only=True)
+    status_display = CharField(source="get_status_display", read_only=True)
+    history = StatusHistorySerializer(
+        source="status_history",
+        many=True,
+        read_only=True,
+    )
+
+    class Meta:
         """Meta class for CollaborationDetailSerializer."""
 
-        fields = CollaborationListSerializer.Meta.fields + (
+        model = Collaboration
+        fields = (
+            "id",
+            "campaign",
+            "blogger",
+            "blogger_name",
             "message",
+            "offered_price",
+            "status",
+            "status_display",
+            "history",
+            "created_at",
             "updated_at",
         )
 
@@ -129,25 +182,35 @@ class CollaborationRejectSerializer(Serializer):
 
 
 class CollaborationFilterSerializer(Serializer):
-    """Query params of the lists: ?status=sent&campaign=3."""
+    """Query params of the lists: ?status=sent&campaign=3&ordering=-offered_price."""
 
     status = ChoiceField(choices=CollaborationStatus.choices, required=False)
     campaign = IntegerField(required=False, min_value=1)
+    min_price = DecimalField(
+        required=False,
+        min_value=Decimal("0"),
+        max_digits=PRICE_MAX_DIGITS,
+        decimal_places=PRICE_DECIMAL_PLACES,
+    )
+    max_price = DecimalField(
+        required=False,
+        min_value=Decimal("0"),
+        max_digits=PRICE_MAX_DIGITS,
+        decimal_places=PRICE_DECIMAL_PLACES,
+    )
+    ordering = ChoiceField(choices=ORDERING_CHOICES, required=False)
+
+    def validate(self, attrs: dict[str, Any]) -> dict[str, Any]:
+        """The lowest price cannot be bigger than the highest."""
+        low: Decimal | None = attrs.get("min_price")
+        high: Decimal | None = attrs.get("max_price")
+        if low is not None and high is not None and low > high:
+            raise ValidationError(_("min_price cannot be bigger than max_price."))
+        return attrs
 
 
-class StatusHistorySerializer(ModelSerializer):
-    """One row of the status history."""
+class StatusHistoryFilterSerializer(Serializer):
+    """Query params of the status history: ?collaboration=5&new_status=accepted."""
 
-    class Meta:
-        """Meta class for StatusHistorySerializer."""
-
-        model = CollaborationStatusHistory
-        fields = (
-            "id",
-            "collaboration",
-            "old_status",
-            "new_status",
-            "comment",
-            "created_at",
-        )
-        read_only_fields = ("id", "created_at")
+    collaboration = IntegerField(required=False, min_value=1)
+    new_status = ChoiceField(choices=CollaborationStatus.choices, required=False)
