@@ -11,8 +11,8 @@ from django.utils import translation
 from django.utils.translation import gettext_lazy as _
 
 # Django REST Framework
+from drf_spectacular.utils import OpenApiResponse, extend_schema, inline_serializer
 from rest_framework.decorators import action
-from rest_framework.pagination import PageNumberPagination
 from rest_framework.permissions import (
     AllowAny,
     BasePermission,
@@ -21,6 +21,7 @@ from rest_framework.permissions import (
 )
 from rest_framework.request import Request as DRFRequest
 from rest_framework.response import Response as DRFResponse
+from rest_framework.serializers import CharField, IntegerField
 from rest_framework.status import (
     HTTP_200_OK,
     HTTP_201_CREATED,
@@ -38,6 +39,7 @@ from apps.abstracts.decorators import (
 )
 from apps.abstracts.middleware import USER_LANGUAGE_KEY, USER_LANGUAGE_TIMEOUT
 from apps.abstracts.mixins import DRFResponseMixin
+from apps.abstracts.pagination import CustomPageNumberPagination
 from apps.abstracts.ratelimit import rate_limit
 from apps.users.models import (
     BloggerProfile,
@@ -65,9 +67,11 @@ from apps.users.serializers import (
     BloggerSearchSerializer,
     BusinessProfileCreateSerializer,
     BusinessProfileDetailSerializer,
+    BusinessProfileFilterSerializer,
     BusinessProfileListSerializer,
     BusinessProfileUpdateSerializer,
     CustomUserDetailSerializer,
+    CustomUserFilterSerializer,
     CustomUserListSerializer,
     CustomUserMeSerializer,
     CustomUserUpdateSerializer,
@@ -83,6 +87,7 @@ from apps.users.serializers import (
     RegisterSerializer,
     SocialAccountCreateSerializer,
     SocialAccountDetailSerializer,
+    SocialAccountFilterSerializer,
     SocialAccountListSerializer,
     SocialAccountUpdateSerializer,
     VerifyEmailSerializer,
@@ -91,6 +96,32 @@ from apps.users.tasks import send_password_reset_code, send_verification_code
 
 NICHES_CACHE_KEY = "users:niches:{language}"
 NICHES_CACHE_TIMEOUT = 60 * 60  # 1 hour
+
+# ----------------------------------------------
+# Swagger: answers that repeat in many endpoints
+#
+RESPONSE_400 = OpenApiResponse(description="Invalid data or the ID is not a number.")
+RESPONSE_401 = OpenApiResponse(description="No token or the token is not valid.")
+RESPONSE_403 = OpenApiResponse(description="You don't have permission for this.")
+RESPONSE_404 = OpenApiResponse(description="Not found.")
+RESPONSE_429 = OpenApiResponse(description="Too many requests. Try again later.")
+DETAIL_SCHEMA = inline_serializer(name="Detail", fields={"detail": CharField()})
+TOKENS_SCHEMA = inline_serializer(
+    name="AuthTokens",
+    fields={
+        "id": IntegerField(),
+        "email": CharField(),
+        "full_name": CharField(),
+        "role": CharField(),
+        "preferred_language": CharField(),
+        "access": CharField(),
+        "refresh": CharField(),
+    },
+)
+LANGUAGE_SCHEMA = inline_serializer(
+    name="LanguageChanged",
+    fields={"preferred_language": CharField(), "detail": CharField()},
+)
 
 
 class BlacklistTokenRefreshView(TokenRefreshView):
@@ -117,6 +148,10 @@ class AuthViewSet(DRFResponseMixin, ViewSet):
             "refresh": str(refresh_token),
         }
 
+    @extend_schema(
+        request=RegisterSerializer,
+        responses={201: CustomUserMeSerializer, 400: RESPONSE_400, 429: RESPONSE_429},
+    )
     @action(
         methods=("POST",),
         detail=False,
@@ -138,6 +173,10 @@ class AuthViewSet(DRFResponseMixin, ViewSet):
             status_code=HTTP_201_CREATED,
         )
 
+    @extend_schema(
+        request=VerifyEmailSerializer,
+        responses={200: TOKENS_SCHEMA, 400: RESPONSE_400, 429: RESPONSE_429},
+    )
     @action(
         methods=("POST",),
         detail=False,
@@ -156,6 +195,10 @@ class AuthViewSet(DRFResponseMixin, ViewSet):
         user.save(update_fields=["is_active", "is_email_verified", "updated_at"])
         return DRFResponse(data=self.get_tokens(user), status=HTTP_200_OK)
 
+    @extend_schema(
+        request=EmailSerializer,
+        responses={200: DETAIL_SCHEMA, 400: RESPONSE_400, 429: RESPONSE_429},
+    )
     @action(
         methods=("POST",),
         detail=False,
@@ -182,6 +225,10 @@ class AuthViewSet(DRFResponseMixin, ViewSet):
             status=HTTP_200_OK,
         )
 
+    @extend_schema(
+        request=LoginSerializer,
+        responses={200: TOKENS_SCHEMA, 400: RESPONSE_400, 429: RESPONSE_429},
+    )
     @action(
         methods=("POST",),
         detail=False,
@@ -195,6 +242,10 @@ class AuthViewSet(DRFResponseMixin, ViewSet):
         user: CustomUser = kwargs["validated_data"]["user"]
         return DRFResponse(data=self.get_tokens(user), status=HTTP_200_OK)
 
+    @extend_schema(
+        request=LogoutSerializer,
+        responses={200: DETAIL_SCHEMA, 400: RESPONSE_400, 401: RESPONSE_401},
+    )
     @action(
         methods=("POST",),
         detail=False,
@@ -213,6 +264,10 @@ class AuthViewSet(DRFResponseMixin, ViewSet):
             status=HTTP_200_OK,
         )
 
+    @extend_schema(
+        request=EmailSerializer,
+        responses={200: DETAIL_SCHEMA, 400: RESPONSE_400, 429: RESPONSE_429},
+    )
     @action(
         methods=("POST",),
         detail=False,
@@ -237,6 +292,10 @@ class AuthViewSet(DRFResponseMixin, ViewSet):
             status=HTTP_200_OK,
         )
 
+    @extend_schema(
+        request=PasswordResetConfirmSerializer,
+        responses={200: DETAIL_SCHEMA, 400: RESPONSE_400},
+    )
     @action(
         methods=("POST",),
         detail=False,
@@ -257,6 +316,7 @@ class AuthViewSet(DRFResponseMixin, ViewSet):
             status=HTTP_200_OK,
         )
 
+    @extend_schema(responses={200: CustomUserMeSerializer, 401: RESPONSE_401})
     @action(
         methods=("GET",),
         detail=False,
@@ -272,6 +332,10 @@ class AuthViewSet(DRFResponseMixin, ViewSet):
             serializer_class=CustomUserMeSerializer,
         )
 
+    @extend_schema(
+        request=CustomUserUpdateSerializer,
+        responses={200: CustomUserMeSerializer, 400: RESPONSE_400, 401: RESPONSE_401},
+    )
     @me.mapping.patch
     @validate_serializer_data(serializer_class=CustomUserUpdateSerializer)
     def update_me(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
@@ -286,6 +350,10 @@ class AuthViewSet(DRFResponseMixin, ViewSet):
             serializer_class=CustomUserMeSerializer,
         )
 
+    @extend_schema(
+        request=LanguageSerializer,
+        responses={200: LANGUAGE_SCHEMA, 400: RESPONSE_400, 401: RESPONSE_401},
+    )
     @action(
         methods=("PATCH",),
         detail=False,
@@ -329,16 +397,45 @@ class UserViewSet(DRFResponseMixin, ViewSet):
             return [IsAdminUser()]
         return super().get_permissions()
 
+    @extend_schema(
+        parameters=[CustomUserFilterSerializer],
+        responses={
+            200: CustomUserListSerializer(many=True),
+            400: RESPONSE_400,
+            403: RESPONSE_403,
+        },
+    )
+    @validate_serializer_data(serializer_class=CustomUserFilterSerializer)
     def list(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
-        """All users that are not deleted, page by page."""
+        """All users that are not deleted, ?role=&is_active=&search=."""
+        filters: dict[str, Any] = kwargs["validated_data"]
+        users: QuerySet[CustomUser] = self.queryset.all()
+
+        if "role" in filters:
+            users = users.filter(role=filters["role"])
+        if filters.get("is_active") is not None:
+            users = users.filter(is_active=filters["is_active"])
+        if "search" in filters:
+            users = users.filter(
+                Q(email__icontains=filters["search"])
+                | Q(full_name__icontains=filters["search"])
+            )
+
         return self.get_drf_response(
             request=request,
-            data=self.queryset.all(),
+            data=users,
             serializer_class=CustomUserListSerializer,
             many=True,
-            paginator=PageNumberPagination(),
+            paginator=CustomPageNumberPagination(),
         )
 
+    @extend_schema(
+        responses={
+            200: CustomUserDetailSerializer,
+            400: RESPONSE_400,
+            404: RESPONSE_404,
+        },
+    )
     @find_queryset_object_by_query_pk(queryset=queryset, entity_name=_("User"))
     def retrieve(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
         """One user."""
@@ -350,6 +447,15 @@ class UserViewSet(DRFResponseMixin, ViewSet):
             serializer_class=CustomUserDetailSerializer,
         )
 
+    @extend_schema(
+        request=CustomUserUpdateSerializer,
+        responses={
+            200: CustomUserDetailSerializer,
+            400: RESPONSE_400,
+            403: RESPONSE_403,
+            404: RESPONSE_404,
+        },
+    )
     @find_queryset_object_by_query_pk(queryset=queryset, entity_name=_("User"))
     @validate_serializer_data(serializer_class=CustomUserUpdateSerializer)
     def update(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
@@ -366,6 +472,9 @@ class UserViewSet(DRFResponseMixin, ViewSet):
     # PATCH: the same method, the decorator sees PATCH and sets partial=True
     partial_update = update
 
+    @extend_schema(
+        responses={204: None, 400: RESPONSE_400, 403: RESPONSE_403, 404: RESPONSE_404},
+    )
     @find_queryset_object_by_query_pk(queryset=queryset, entity_name=_("User"))
     def destroy(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
         """Soft delete: the user stays in the database, but can't log in."""
@@ -376,6 +485,15 @@ class UserViewSet(DRFResponseMixin, ViewSet):
         user.delete()
         return DRFResponse(status=HTTP_204_NO_CONTENT)
 
+    @extend_schema(
+        request=None,
+        responses={
+            200: CustomUserDetailSerializer,
+            400: RESPONSE_400,
+            403: RESPONSE_403,
+            404: RESPONSE_404,
+        },
+    )
     @action(
         methods=("POST",),
         detail=True,
@@ -396,6 +514,15 @@ class UserViewSet(DRFResponseMixin, ViewSet):
             serializer_class=CustomUserDetailSerializer,
         )
 
+    @extend_schema(
+        request=None,
+        responses={
+            200: CustomUserDetailSerializer,
+            400: RESPONSE_400,
+            403: RESPONSE_403,
+            404: RESPONSE_404,
+        },
+    )
     @action(
         methods=("POST",),
         detail=True,
@@ -423,6 +550,7 @@ class NicheViewSet(DRFResponseMixin, ViewSet):
     queryset = Niche.objects.alive()
     permission_classes = (IsAuthenticated, IsAdminOrReadOnly)
 
+    @extend_schema(responses={200: NicheListSerializer(many=True)})
     def list(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
         """All niches. The first request goes to the database, then to Redis."""
         key: str = NICHES_CACHE_KEY.format(language=translation.get_language())
@@ -433,6 +561,10 @@ class NicheViewSet(DRFResponseMixin, ViewSet):
             cache.set(key, data, NICHES_CACHE_TIMEOUT)
         return DRFResponse(data=data, status=HTTP_200_OK)
 
+    @extend_schema(
+        request=NicheCreateSerializer,
+        responses={201: NicheDetailSerializer, 400: RESPONSE_400, 403: RESPONSE_403},
+    )
     @validate_serializer_data(serializer_class=NicheCreateSerializer)
     def create(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
         """A new niche."""
@@ -446,6 +578,9 @@ class NicheViewSet(DRFResponseMixin, ViewSet):
             status_code=HTTP_201_CREATED,
         )
 
+    @extend_schema(
+        responses={200: NicheDetailSerializer, 400: RESPONSE_400, 404: RESPONSE_404},
+    )
     @find_queryset_object_by_query_pk(queryset=queryset, entity_name=_("Niche"))
     def retrieve(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
         """One niche."""
@@ -457,6 +592,15 @@ class NicheViewSet(DRFResponseMixin, ViewSet):
             serializer_class=NicheDetailSerializer,
         )
 
+    @extend_schema(
+        request=NicheUpdateSerializer,
+        responses={
+            200: NicheDetailSerializer,
+            400: RESPONSE_400,
+            403: RESPONSE_403,
+            404: RESPONSE_404,
+        },
+    )
     @find_queryset_object_by_query_pk(queryset=queryset, entity_name=_("Niche"))
     @validate_serializer_data(serializer_class=NicheUpdateSerializer)
     def update(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
@@ -474,6 +618,9 @@ class NicheViewSet(DRFResponseMixin, ViewSet):
     # PATCH: the same method, the decorator sees PATCH and sets partial=True
     partial_update = update
 
+    @extend_schema(
+        responses={204: None, 400: RESPONSE_400, 403: RESPONSE_403, 404: RESPONSE_404},
+    )
     @find_queryset_object_by_query_pk(queryset=queryset, entity_name=_("Niche"))
     def destroy(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
         """Soft delete a niche and delete the old list from Redis."""
@@ -497,16 +644,40 @@ class BusinessProfileViewSet(DRFResponseMixin, ViewSet):
             return [IsAuthenticated(), (IsProfileOwner | IsAdminUser)()]
         return super().get_permissions()
 
+    @extend_schema(
+        parameters=[BusinessProfileFilterSerializer],
+        responses={200: BusinessProfileListSerializer(many=True), 400: RESPONSE_400},
+    )
+    @validate_serializer_data(serializer_class=BusinessProfileFilterSerializer)
     def list(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
-        """All business profiles, page by page."""
+        """All business profiles: ?city=&search="""
+        filters: dict[str, Any] = kwargs["validated_data"]
+        profiles: QuerySet[BusinessProfile] = self.queryset.all()
+
+        if "city" in filters:
+            profiles = profiles.filter(city__iexact=filters["city"])
+        if "search" in filters:
+            profiles = profiles.filter(
+                Q(company_name__icontains=filters["search"])
+                | Q(description__icontains=filters["search"])
+            )
+
         return self.get_drf_response(
             request=request,
-            data=self.queryset.all(),
+            data=profiles,
             serializer_class=BusinessProfileListSerializer,
             many=True,
-            paginator=PageNumberPagination(),
+            paginator=CustomPageNumberPagination(),
         )
 
+    @extend_schema(
+        request=BusinessProfileCreateSerializer,
+        responses={
+            201: BusinessProfileDetailSerializer,
+            400: RESPONSE_400,
+            403: RESPONSE_403,
+        },
+    )
     @validate_serializer_data(serializer_class=BusinessProfileCreateSerializer)
     def create(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
         """A profile for the logged-in user. The user is not taken from the body."""
@@ -519,6 +690,13 @@ class BusinessProfileViewSet(DRFResponseMixin, ViewSet):
             status_code=HTTP_201_CREATED,
         )
 
+    @extend_schema(
+        responses={
+            200: BusinessProfileDetailSerializer,
+            400: RESPONSE_400,
+            404: RESPONSE_404,
+        },
+    )
     @find_queryset_object_by_query_pk(queryset=queryset, entity_name=_("Profile"))
     def retrieve(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
         """One business profile."""
@@ -530,6 +708,15 @@ class BusinessProfileViewSet(DRFResponseMixin, ViewSet):
             serializer_class=BusinessProfileDetailSerializer,
         )
 
+    @extend_schema(
+        request=BusinessProfileUpdateSerializer,
+        responses={
+            200: BusinessProfileDetailSerializer,
+            400: RESPONSE_400,
+            403: RESPONSE_403,
+            404: RESPONSE_404,
+        },
+    )
     @find_queryset_object_by_query_pk(queryset=queryset, entity_name=_("Profile"))
     @validate_serializer_data(serializer_class=BusinessProfileUpdateSerializer)
     def update(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
@@ -546,6 +733,9 @@ class BusinessProfileViewSet(DRFResponseMixin, ViewSet):
     # PATCH: the same method, the decorator sees PATCH and sets partial=True
     partial_update = update
 
+    @extend_schema(
+        responses={204: None, 400: RESPONSE_400, 403: RESPONSE_403, 404: RESPONSE_404},
+    )
     @find_queryset_object_by_query_pk(queryset=queryset, entity_name=_("Profile"))
     def destroy(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
         """Soft delete the profile."""
@@ -554,6 +744,9 @@ class BusinessProfileViewSet(DRFResponseMixin, ViewSet):
         profile.delete()
         return DRFResponse(status=HTTP_204_NO_CONTENT)
 
+    @extend_schema(
+        responses={200: BusinessProfileDetailSerializer, 404: RESPONSE_404},
+    )
     @action(methods=("GET",), detail=False, url_path="me", url_name="me")
     def me(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
         """The business profile of the logged-in user."""
@@ -600,6 +793,7 @@ class BloggerProfileViewSet(DRFResponseMixin, ViewSet):
             return [IsAuthenticated(), (IsProfileOwner | IsAdminUser)()]
         return super().get_permissions()
 
+    @extend_schema(responses={200: BloggerProfileListSerializer(many=True)})
     def list(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
         """All bloggers, page by page."""
         return self.get_drf_response(
@@ -607,9 +801,17 @@ class BloggerProfileViewSet(DRFResponseMixin, ViewSet):
             data=self.queryset.all(),
             serializer_class=BloggerProfileListSerializer,
             many=True,
-            paginator=PageNumberPagination(),
+            paginator=CustomPageNumberPagination(),
         )
 
+    @extend_schema(
+        request=BloggerProfileCreateSerializer,
+        responses={
+            201: BloggerProfileDetailSerializer,
+            400: RESPONSE_400,
+            403: RESPONSE_403,
+        },
+    )
     @validate_serializer_data(serializer_class=BloggerProfileCreateSerializer)
     def create(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
         """A profile for the logged-in blogger."""
@@ -622,6 +824,13 @@ class BloggerProfileViewSet(DRFResponseMixin, ViewSet):
             status_code=HTTP_201_CREATED,
         )
 
+    @extend_schema(
+        responses={
+            200: BloggerProfileDetailSerializer,
+            400: RESPONSE_400,
+            404: RESPONSE_404,
+        },
+    )
     @find_queryset_object_by_query_pk(queryset=queryset, entity_name=_("Profile"))
     def retrieve(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
         """One blogger with niches and social accounts."""
@@ -633,6 +842,15 @@ class BloggerProfileViewSet(DRFResponseMixin, ViewSet):
             serializer_class=BloggerProfileDetailSerializer,
         )
 
+    @extend_schema(
+        request=BloggerProfileUpdateSerializer,
+        responses={
+            200: BloggerProfileDetailSerializer,
+            400: RESPONSE_400,
+            403: RESPONSE_403,
+            404: RESPONSE_404,
+        },
+    )
     @find_queryset_object_by_query_pk(queryset=queryset, entity_name=_("Profile"))
     @validate_serializer_data(serializer_class=BloggerProfileUpdateSerializer)
     def update(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
@@ -649,6 +867,9 @@ class BloggerProfileViewSet(DRFResponseMixin, ViewSet):
     # PATCH: the same method, the decorator sees PATCH and sets partial=True
     partial_update = update
 
+    @extend_schema(
+        responses={204: None, 400: RESPONSE_400, 403: RESPONSE_403, 404: RESPONSE_404},
+    )
     @find_queryset_object_by_query_pk(queryset=queryset, entity_name=_("Profile"))
     def destroy(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
         """Soft delete the profile."""
@@ -657,6 +878,9 @@ class BloggerProfileViewSet(DRFResponseMixin, ViewSet):
         profile.delete()
         return DRFResponse(status=HTTP_204_NO_CONTENT)
 
+    @extend_schema(
+        responses={200: BloggerProfileDetailSerializer, 404: RESPONSE_404},
+    )
     @action(methods=("GET",), detail=False, url_path="me", url_name="me")
     def me(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
         """The blogger profile of the logged-in user."""
@@ -672,6 +896,14 @@ class BloggerProfileViewSet(DRFResponseMixin, ViewSet):
             serializer_class=BloggerProfileDetailSerializer,
         )
 
+    @extend_schema(
+        parameters=[BloggerSearchSerializer],
+        responses={
+            200: BloggerProfileListSerializer(many=True),
+            400: RESPONSE_400,
+            429: RESPONSE_429,
+        },
+    )
     @action(methods=("GET",), detail=False, url_path="search", url_name="search")
     @rate_limit(scope="user", limit=20, period="minute")
     @validate_serializer_data(serializer_class=BloggerSearchSerializer)
@@ -696,9 +928,18 @@ class BloggerProfileViewSet(DRFResponseMixin, ViewSet):
             data=bloggers,
             serializer_class=BloggerProfileListSerializer,
             many=True,
-            paginator=PageNumberPagination(),
+            paginator=CustomPageNumberPagination(),
         )
 
+    @extend_schema(
+        request=BloggerNichesSerializer,
+        responses={
+            200: BloggerProfileDetailSerializer,
+            400: RESPONSE_400,
+            403: RESPONSE_403,
+            404: RESPONSE_404,
+        },
+    )
     @action(methods=("PUT",), detail=True, url_path="niches", url_name="niches")
     @find_queryset_object_by_query_pk(queryset=queryset, entity_name=_("Profile"))
     @validate_serializer_data(serializer_class=BloggerNichesSerializer)
@@ -727,16 +968,39 @@ class SocialAccountViewSet(DRFResponseMixin, ViewSet):
             return [IsAuthenticated(), (IsProfileOwner | IsAdminUser)()]
         return super().get_permissions()
 
+    @extend_schema(
+        parameters=[SocialAccountFilterSerializer],
+        responses={200: SocialAccountListSerializer(many=True), 400: RESPONSE_400},
+    )
+    @validate_serializer_data(serializer_class=SocialAccountFilterSerializer)
     def list(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
-        """All social accounts, page by page."""
+        """All social accounts: ?platform=&is_verified=&blogger="""
+        filters: dict[str, Any] = kwargs["validated_data"]
+        accounts: QuerySet[SocialAccount] = self.queryset.all()
+
+        if "platform" in filters:
+            accounts = accounts.filter(platform=filters["platform"])
+        if filters.get("is_verified") is not None:
+            accounts = accounts.filter(is_verified=filters["is_verified"])
+        if "blogger" in filters:
+            accounts = accounts.filter(blogger_id=filters["blogger"])
+
         return self.get_drf_response(
             request=request,
-            data=self.queryset.all(),
+            data=accounts,
             serializer_class=SocialAccountListSerializer,
             many=True,
-            paginator=PageNumberPagination(),
+            paginator=CustomPageNumberPagination(),
         )
 
+    @extend_schema(
+        request=SocialAccountCreateSerializer,
+        responses={
+            201: SocialAccountDetailSerializer,
+            400: RESPONSE_400,
+            403: RESPONSE_403,
+        },
+    )
     @validate_serializer_data(serializer_class=SocialAccountCreateSerializer)
     def create(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
         """A new account for the profile of the logged-in blogger."""
@@ -749,6 +1013,13 @@ class SocialAccountViewSet(DRFResponseMixin, ViewSet):
             status_code=HTTP_201_CREATED,
         )
 
+    @extend_schema(
+        responses={
+            200: SocialAccountDetailSerializer,
+            400: RESPONSE_400,
+            404: RESPONSE_404,
+        },
+    )
     @find_queryset_object_by_query_pk(queryset=queryset, entity_name=_("Account"))
     def retrieve(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
         """One social account."""
@@ -760,6 +1031,15 @@ class SocialAccountViewSet(DRFResponseMixin, ViewSet):
             serializer_class=SocialAccountDetailSerializer,
         )
 
+    @extend_schema(
+        request=SocialAccountUpdateSerializer,
+        responses={
+            200: SocialAccountDetailSerializer,
+            400: RESPONSE_400,
+            403: RESPONSE_403,
+            404: RESPONSE_404,
+        },
+    )
     @find_queryset_object_by_query_pk(queryset=queryset, entity_name=_("Account"))
     @validate_serializer_data(serializer_class=SocialAccountUpdateSerializer)
     def update(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
@@ -776,6 +1056,9 @@ class SocialAccountViewSet(DRFResponseMixin, ViewSet):
     # PATCH: the same method, the decorator sees PATCH and sets partial=True
     partial_update = update
 
+    @extend_schema(
+        responses={204: None, 400: RESPONSE_400, 403: RESPONSE_403, 404: RESPONSE_404},
+    )
     @find_queryset_object_by_query_pk(queryset=queryset, entity_name=_("Account"))
     def destroy(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
         """Soft delete the account."""
@@ -784,6 +1067,15 @@ class SocialAccountViewSet(DRFResponseMixin, ViewSet):
         account.delete()
         return DRFResponse(status=HTTP_204_NO_CONTENT)
 
+    @extend_schema(
+        request=None,
+        responses={
+            200: SocialAccountDetailSerializer,
+            400: RESPONSE_400,
+            403: RESPONSE_403,
+            404: RESPONSE_404,
+        },
+    )
     @action(
         methods=("POST",),
         detail=True,

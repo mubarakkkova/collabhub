@@ -12,6 +12,7 @@ from django.utils.translation import gettext_lazy as _
 
 # Django REST Framework
 from rest_framework.serializers import (
+    BooleanField,
     CharField,
     ChoiceField,
     DecimalField,
@@ -35,6 +36,8 @@ from apps.users.models import (
     Language,
     Niche,
     SocialAccount,
+    SocialPlatform,
+    UserRole,
 )
 from apps.users.otp import OTP_LENGTH, RESET, VERIFY, check_otp
 
@@ -704,3 +707,29 @@ class BloggerSearchSerializer(Serializer):
                 {"price_min": [_("price_min must not be bigger than price_max.")]}
             )
         return attrs
+
+
+# --------- Filters for GET lists (from URL) --------------
+
+
+class CustomUserFilterSerializer(Serializer):
+    """Filters of the users list: ?role=blogger&is_active=true&search=dana"""
+
+    role = ChoiceField(required=False, choices=UserRole.choices)
+    is_active = BooleanField(required=False, allow_null=True, default=None)
+    search = CharField(required=False, max_length=100)
+
+
+class BusinessProfileFilterSerializer(Serializer):
+    """Filters of the business profiles list: ?city=Almaty&search=coffee"""
+
+    city = CharField(required=False, max_length=BusinessProfile.CITY_MAX_LEN)
+    search = CharField(required=False, max_length=100)
+
+
+class SocialAccountFilterSerializer(Serializer):
+    """Filters of the social account list: ?platform=tiktok&is_verified=true"""
+
+    platform = ChoiceField(required=False, choices=SocialPlatform.choices)
+    is_verified = BooleanField(required=False, allow_null=True, default=None)
+    blogger = IntegerField(required=False, min_value=1)
