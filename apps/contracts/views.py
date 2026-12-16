@@ -6,12 +6,18 @@ from django.db import IntegrityError, transaction
 from django.db.models import Count, DecimalField, F, Q, QuerySet, Sum
 from django.utils import timezone
 from django.utils.translation import gettext as _
+from drf_spectacular.utils import (
+    OpenApiParameter,
+    OpenApiResponse,
+    extend_schema,
+    inline_serializer,
+)
 from rest_framework.decorators import action
 from rest_framework.exceptions import NotFound
 from rest_framework.permissions import BasePermission, IsAuthenticated
 from rest_framework.request import Request as DRFRequest
 from rest_framework.response import Response as DRFResponse
-from rest_framework.serializers import Serializer
+from rest_framework.serializers import CharField, IntegerField, Serializer
 from rest_framework.status import (
     HTTP_201_CREATED,
     HTTP_204_NO_CONTENT,
@@ -68,6 +74,59 @@ CONTRACTS: QuerySet = (
             output_field=DecimalField(max_digits=14, decimal_places=2),
         ),
     )
+)
+
+# Swagger: answers that repeat in many endpoints
+RESPONSE_400 = OpenApiResponse(description="Invalid data or the ID is not a number.")
+RESPONSE_401 = OpenApiResponse(description="No token or the token is not valid.")
+RESPONSE_403 = OpenApiResponse(description="You don't have permission for this.")
+RESPONSE_404 = OpenApiResponse(description="Not found.")
+RESPONSE_429 = OpenApiResponse(description="Too many requests. Try again later.")
+
+# Swagger: path parameters (spectacular names the pk of a router route "id")
+CONTRACT_PK = OpenApiParameter(
+    name="id",
+    type=int,
+    location=OpenApiParameter.PATH,
+    description="Contract ID.",
+)
+ITEM_CONTRACT_PK = OpenApiParameter(
+    name="contract_pk",
+    type=int,
+    location=OpenApiParameter.PATH,
+    description="Contract ID.",
+)
+ITEM_PK = OpenApiParameter(
+    name="id",
+    type=int,
+    location=OpenApiParameter.PATH,
+    description="Contract item ID.",
+)
+
+# Swagger: response shapes that have no serializer of their own
+CONTRACT_PAGE_SCHEMA = inline_serializer(
+    name="ContractPage",
+    fields={
+        "count": IntegerField(),
+        "total_pages": IntegerField(),
+        "current_page": IntegerField(),
+        "next": CharField(allow_null=True),
+        "previous": CharField(allow_null=True),
+        "results": ContractListSerializer(many=True),
+    },
+)
+SUMMARY_SCHEMA = inline_serializer(
+    name="ContractSummary",
+    fields={
+        "contract": IntegerField(),
+        "status": CharField(),
+        "deadline": CharField(),
+        "items": ContractItemSerializer(many=True),
+        "items_total": CharField(),
+        "posts_required": IntegerField(),
+        "posts_submitted": IntegerField(),
+        "posts_approved": IntegerField(),
+    },
 )
 
 
@@ -242,10 +301,24 @@ class ContractViewSet(DRFResponseMixin, ViewSet):
 
     # ---------------- CRUD ----------------
 
+    @extend_schema(
+        parameters=[ContractFilterSerializer],
+        responses={200: CONTRACT_PAGE_SCHEMA, 400: RESPONSE_400, 401: RESPONSE_401},
+    )
     def list(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
         """GET contracts: the contracts the user is allowed to see, ?status=."""
         return self.filtered_list(request, self.visible_for(request.user))
 
+    @extend_schema(
+        parameters=[CONTRACT_PK],
+        responses={
+            200: ContractDetailSerializer,
+            400: RESPONSE_400,
+            401: RESPONSE_401,
+            403: RESPONSE_403,
+            404: RESPONSE_404,
+        },
+    )
     @find_queryset_object_by_query_pk(CONTRACTS, "Contract")
     def retrieve(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
         """GET contracts/<pk>: one contract for its participants."""
@@ -257,6 +330,16 @@ class ContractViewSet(DRFResponseMixin, ViewSet):
             serializer_class=ContractDetailSerializer,
         )
 
+    @extend_schema(
+        request=ContractCreateSerializer,
+        responses={
+            201: ContractDetailSerializer,
+            400: RESPONSE_400,
+            401: RESPONSE_401,
+            403: RESPONSE_403,
+            429: RESPONSE_429,
+        },
+    )
     @rate_limit(scope="user", limit=CREATE_LIMIT_PER_MINUTE, period="minute")
     def create(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
         """POST contracts: the business creates a draft for an accepted application.
@@ -278,6 +361,17 @@ class ContractViewSet(DRFResponseMixin, ViewSet):
             status_code=HTTP_201_CREATED,
         )
 
+    @extend_schema(
+        parameters=[CONTRACT_PK],
+        request=ContractUpdateSerializer,
+        responses={
+            200: ContractDetailSerializer,
+            400: RESPONSE_400,
+            401: RESPONSE_401,
+            403: RESPONSE_403,
+            404: RESPONSE_404,
+        },
+    )
     @find_queryset_object_by_query_pk(CONTRACTS, "Contract")
     def update(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
         """PUT contracts/<pk>: the business changes the deadline of a draft."""
@@ -287,6 +381,18 @@ class ContractViewSet(DRFResponseMixin, ViewSet):
         clear_summary(contract.id)
         return self.detail_response(request, contract.id)
 
+    # PATCH: the same method as PUT, the fields are optional
+    @extend_schema(
+        parameters=[CONTRACT_PK],
+        request=ContractUpdateSerializer,
+        responses={
+            200: ContractDetailSerializer,
+            400: RESPONSE_400,
+            401: RESPONSE_401,
+            403: RESPONSE_403,
+            404: RESPONSE_404,
+        },
+    )
     def partial_update(
         self,
         request: DRFRequest,
@@ -296,6 +402,16 @@ class ContractViewSet(DRFResponseMixin, ViewSet):
         """PATCH contracts/<pk>: the same as PUT, fields are optional."""
         return self.update(request, *args, **kwargs)
 
+    @extend_schema(
+        parameters=[CONTRACT_PK],
+        responses={
+            204: None,
+            400: RESPONSE_400,
+            401: RESPONSE_401,
+            403: RESPONSE_403,
+            404: RESPONSE_404,
+        },
+    )
     @find_queryset_object_by_query_pk(CONTRACTS, "Contract")
     def destroy(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
         """DELETE contracts/<pk>: soft delete of a draft by its business."""
@@ -307,6 +423,18 @@ class ContractViewSet(DRFResponseMixin, ViewSet):
 
     # ---------------- Change of status ----------------
 
+    @extend_schema(
+        parameters=[CONTRACT_PK],
+        request=None,
+        responses={
+            200: ContractDetailSerializer,
+            400: RESPONSE_400,
+            401: RESPONSE_401,
+            403: RESPONSE_403,
+            404: RESPONSE_404,
+            429: RESPONSE_429,
+        },
+    )
     @action(methods=("POST",), detail=True, url_path="agree")
     @rate_limit(scope="user", limit=STATUS_LIMIT_PER_MINUTE, period="minute")
     @find_queryset_object_by_query_pk(CONTRACTS, "Contract")
@@ -316,6 +444,18 @@ class ContractViewSet(DRFResponseMixin, ViewSet):
         self.check_object_permissions(request, contract)
         return self.move(request, contract, ContractStatus.AGREED)
 
+    @extend_schema(
+        parameters=[CONTRACT_PK],
+        request=None,
+        responses={
+            200: ContractDetailSerializer,
+            400: RESPONSE_400,
+            401: RESPONSE_401,
+            403: RESPONSE_403,
+            404: RESPONSE_404,
+            429: RESPONSE_429,
+        },
+    )
     @action(methods=("POST",), detail=True, url_path="start")
     @rate_limit(scope="user", limit=STATUS_LIMIT_PER_MINUTE, period="minute")
     @find_queryset_object_by_query_pk(CONTRACTS, "Contract")
@@ -325,6 +465,18 @@ class ContractViewSet(DRFResponseMixin, ViewSet):
         self.check_object_permissions(request, contract)
         return self.move(request, contract, ContractStatus.IN_PROGRESS)
 
+    @extend_schema(
+        parameters=[CONTRACT_PK],
+        request=None,
+        responses={
+            200: ContractDetailSerializer,
+            400: RESPONSE_400,
+            401: RESPONSE_401,
+            403: RESPONSE_403,
+            404: RESPONSE_404,
+            429: RESPONSE_429,
+        },
+    )
     @action(methods=("POST",), detail=True, url_path="complete")
     @rate_limit(scope="user", limit=STATUS_LIMIT_PER_MINUTE, period="minute")
     @find_queryset_object_by_query_pk(CONTRACTS, "Contract")
@@ -348,6 +500,18 @@ class ContractViewSet(DRFResponseMixin, ViewSet):
             extra_check=posts_check,
         )
 
+    @extend_schema(
+        parameters=[CONTRACT_PK],
+        request=ContractCancelSerializer,
+        responses={
+            200: ContractDetailSerializer,
+            400: RESPONSE_400,
+            401: RESPONSE_401,
+            403: RESPONSE_403,
+            404: RESPONSE_404,
+            429: RESPONSE_429,
+        },
+    )
     @action(methods=("POST",), detail=True, url_path="cancel")
     @rate_limit(scope="user", limit=STATUS_LIMIT_PER_MINUTE, period="minute")
     @find_queryset_object_by_query_pk(CONTRACTS, "Contract")
@@ -370,6 +534,16 @@ class ContractViewSet(DRFResponseMixin, ViewSet):
 
     # ---------------- Summary and my ----------------
 
+    @extend_schema(
+        parameters=[CONTRACT_PK],
+        responses={
+            200: SUMMARY_SCHEMA,
+            400: RESPONSE_400,
+            401: RESPONSE_401,
+            403: RESPONSE_403,
+            404: RESPONSE_404,
+        },
+    )
     @action(methods=("GET",), detail=True, url_path="summary")
     @find_queryset_object_by_query_pk(CONTRACTS, "Contract")
     def summary(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
@@ -400,6 +574,10 @@ class ContractViewSet(DRFResponseMixin, ViewSet):
             set_summary(contract.id, data)
         return DRFResponse(data=data)
 
+    @extend_schema(
+        parameters=[ContractFilterSerializer],
+        responses={200: CONTRACT_PAGE_SCHEMA, 400: RESPONSE_400, 401: RESPONSE_401},
+    )
     @action(methods=("GET",), detail=False, url_path="my")
     def my(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
         """GET contracts/my: contracts of the current user, ?status=."""
@@ -436,6 +614,15 @@ class ContractItemViewSet(DRFResponseMixin, ViewSet):
             )
         return item
 
+    @extend_schema(
+        parameters=[ITEM_CONTRACT_PK],
+        responses={
+            200: ContractItemSerializer(many=True),
+            401: RESPONSE_401,
+            403: RESPONSE_403,
+            404: RESPONSE_404,
+        },
+    )
     def list(
         self,
         request: DRFRequest,
@@ -452,6 +639,15 @@ class ContractItemViewSet(DRFResponseMixin, ViewSet):
             many=True,
         )
 
+    @extend_schema(
+        parameters=[ITEM_CONTRACT_PK, ITEM_PK],
+        responses={
+            200: ContractItemSerializer,
+            401: RESPONSE_401,
+            403: RESPONSE_403,
+            404: RESPONSE_404,
+        },
+    )
     def retrieve(
         self,
         request: DRFRequest,
@@ -468,6 +664,17 @@ class ContractItemViewSet(DRFResponseMixin, ViewSet):
             serializer_class=ContractItemSerializer,
         )
 
+    @extend_schema(
+        parameters=[ITEM_CONTRACT_PK],
+        request=ContractItemWriteSerializer,
+        responses={
+            201: ContractItemSerializer,
+            400: RESPONSE_400,
+            401: RESPONSE_401,
+            403: RESPONSE_403,
+            404: RESPONSE_404,
+        },
+    )
     def create(
         self,
         request: DRFRequest,
@@ -497,6 +704,17 @@ class ContractItemViewSet(DRFResponseMixin, ViewSet):
             status_code=HTTP_201_CREATED,
         )
 
+    @extend_schema(
+        parameters=[ITEM_CONTRACT_PK, ITEM_PK],
+        request=ContractItemWriteSerializer,
+        responses={
+            200: ContractItemSerializer,
+            400: RESPONSE_400,
+            401: RESPONSE_401,
+            403: RESPONSE_403,
+            404: RESPONSE_404,
+        },
+    )
     def update(
         self,
         request: DRFRequest,
@@ -528,6 +746,18 @@ class ContractItemViewSet(DRFResponseMixin, ViewSet):
             serializer_class=ContractItemSerializer,
         )
 
+    # PATCH: the same method as PUT
+    @extend_schema(
+        parameters=[ITEM_CONTRACT_PK, ITEM_PK],
+        request=ContractItemWriteSerializer,
+        responses={
+            200: ContractItemSerializer,
+            400: RESPONSE_400,
+            401: RESPONSE_401,
+            403: RESPONSE_403,
+            404: RESPONSE_404,
+        },
+    )
     def partial_update(
         self,
         request: DRFRequest,
@@ -537,6 +767,15 @@ class ContractItemViewSet(DRFResponseMixin, ViewSet):
         """PATCH contracts/<contract_pk>/items/<pk>: the same as PUT."""
         return self.update(request, *args, **kwargs)
 
+    @extend_schema(
+        parameters=[ITEM_CONTRACT_PK, ITEM_PK],
+        responses={
+            204: None,
+            401: RESPONSE_401,
+            403: RESPONSE_403,
+            404: RESPONSE_404,
+        },
+    )
     def destroy(
         self,
         request: DRFRequest,
