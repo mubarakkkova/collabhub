@@ -7,6 +7,7 @@ from django.db import transaction
 from django.db.models import F, Q, QuerySet, Window
 from django.db.models.functions import Lag
 from django.utils.translation import gettext_lazy as _
+from drf_spectacular.utils import OpenApiParameter, OpenApiResponse, extend_schema
 from rest_framework.decorators import action
 from rest_framework.permissions import BasePermission, IsAdminUser, IsAuthenticated
 from rest_framework.request import Request as DRFRequest
@@ -60,6 +61,26 @@ from apps.deliverables.tasks import (
 )
 from apps.users.models import UserRole
 
+# Swagger: answers and parameters that repeat in many endpoints
+RESPONSE_204 = OpenApiResponse(description="Deleted.")
+RESPONSE_400 = OpenApiResponse(description="Invalid data or the ID is not a number.")
+RESPONSE_401 = OpenApiResponse(description="No token or the token is not valid.")
+RESPONSE_403 = OpenApiResponse(description="You don't have permission for this.")
+RESPONSE_404 = OpenApiResponse(description="Not found.")
+RESPONSE_429 = OpenApiResponse(description="Too many requests. Try again later.")
+PAGE_PARAMETER = OpenApiParameter(name="page", type=int, description="Page number.")
+STATUS_PARAMETER = OpenApiParameter(
+    name="status",
+    type=str,
+    enum=Deliverable.Status.values,
+    description="Show only posts with this status.",
+)
+DELIVERABLE_PARAMETER = OpenApiParameter(
+    name="deliverable",
+    type=int,
+    description="Show only snapshots of this post.",
+)
+
 
 def contract_participant(user: Any, contract_path: str) -> Q:
     """Condition: the user is the blogger or the business of the contract.
@@ -87,6 +108,10 @@ class DeliverableViewSet(DRFResponseMixin, ViewSet):
             return [IsAuthenticated(), IsDeliverableBusiness()]
         return [IsAuthenticated(), IsContractParticipant()]
 
+    @extend_schema(
+        parameters=[STATUS_PARAMETER, PAGE_PARAMETER],
+        responses={200: DeliverableListSerializer(many=True), 401: RESPONSE_401},
+    )
     def list(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
         """GET /deliverables: posts of the contracts where I take part."""
         deliverables: QuerySet[Deliverable] = self.queryset.all()
@@ -105,6 +130,16 @@ class DeliverableViewSet(DRFResponseMixin, ViewSet):
             paginator=CustomPageNumberPagination(),
         )
 
+    @extend_schema(
+        request=DeliverableCreateSerializer,
+        responses={
+            201: DeliverableDetailSerializer,
+            400: RESPONSE_400,
+            401: RESPONSE_401,
+            403: RESPONSE_403,
+            429: RESPONSE_429,
+        },
+    )
     @rate_limit(scope="user", limit=10, period="minute")
     @validate_serializer_data(serializer_class=DeliverableCreateSerializer)
     def create(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
@@ -121,6 +156,15 @@ class DeliverableViewSet(DRFResponseMixin, ViewSet):
             status_code=HTTP_201_CREATED,
         )
 
+    @extend_schema(
+        responses={
+            200: DeliverableDetailSerializer,
+            400: RESPONSE_400,
+            401: RESPONSE_401,
+            403: RESPONSE_403,
+            404: RESPONSE_404,
+        },
+    )
     @find_queryset_object_by_query_pk(queryset=queryset, entity_name="Deliverable")
     def retrieve(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
         """GET /deliverables/<pk>: one post."""
@@ -131,6 +175,16 @@ class DeliverableViewSet(DRFResponseMixin, ViewSet):
             serializer_class=DeliverableDetailSerializer,
         )
 
+    @extend_schema(
+        request=DeliverableUpdateSerializer,
+        responses={
+            200: DeliverableDetailSerializer,
+            400: RESPONSE_400,
+            401: RESPONSE_401,
+            403: RESPONSE_403,
+            404: RESPONSE_404,
+        },
+    )
     @find_queryset_object_by_query_pk(queryset=queryset, entity_name="Deliverable")
     @validate_serializer_data(serializer_class=DeliverableUpdateSerializer)
     def update(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
@@ -154,6 +208,15 @@ class DeliverableViewSet(DRFResponseMixin, ViewSet):
 
     partial_update = update
 
+    @extend_schema(
+        responses={
+            204: RESPONSE_204,
+            400: RESPONSE_400,
+            401: RESPONSE_401,
+            403: RESPONSE_403,
+            404: RESPONSE_404,
+        },
+    )
     @find_queryset_object_by_query_pk(queryset=queryset, entity_name="Deliverable")
     def destroy(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
         """DELETE /deliverables/<pk>: soft delete of a post."""
@@ -177,6 +240,17 @@ class DeliverableViewSet(DRFResponseMixin, ViewSet):
         clear_post_analytics(kwargs["object"])
         return DRFResponse(status=HTTP_204_NO_CONTENT)
 
+    @extend_schema(
+        request=DeliverableApproveSerializer,
+        responses={
+            200: DeliverableDetailSerializer,
+            400: RESPONSE_400,
+            401: RESPONSE_401,
+            403: RESPONSE_403,
+            404: RESPONSE_404,
+            429: RESPONSE_429,
+        },
+    )
     @action(methods=("POST",), detail=True, url_path="approve", url_name="approve")
     @rate_limit(scope="user", limit=30, period="minute")
     @find_queryset_object_by_query_pk(queryset=queryset, entity_name="Deliverable")
@@ -196,6 +270,17 @@ class DeliverableViewSet(DRFResponseMixin, ViewSet):
             serializer_class=DeliverableDetailSerializer,
         )
 
+    @extend_schema(
+        request=DeliverableRequestChangeSerializer,
+        responses={
+            200: DeliverableDetailSerializer,
+            400: RESPONSE_400,
+            401: RESPONSE_401,
+            403: RESPONSE_403,
+            404: RESPONSE_404,
+            429: RESPONSE_429,
+        },
+    )
     @action(
         methods=("POST",),
         detail=True,
@@ -222,6 +307,16 @@ class DeliverableViewSet(DRFResponseMixin, ViewSet):
             serializer_class=DeliverableDetailSerializer,
         )
 
+    @extend_schema(
+        responses={
+            200: DeliverableGrowthSerializer(many=True),
+            400: RESPONSE_400,
+            401: RESPONSE_401,
+            403: RESPONSE_403,
+            404: RESPONSE_404,
+            429: RESPONSE_429,
+        },
+    )
     @action(methods=("GET",), detail=True, url_path="growth", url_name="growth")
     @rate_limit(scope="user", limit=30, period="minute")
     @find_queryset_object_by_query_pk(queryset=queryset, entity_name="Deliverable")
@@ -261,6 +356,10 @@ class ReviewViewSet(DRFResponseMixin, ViewSet):
             return [IsAuthenticated(), IsReviewAuthor()]
         return [IsAuthenticated(), IsContractParticipant()]
 
+    @extend_schema(
+        parameters=[PAGE_PARAMETER],
+        responses={200: ReviewListSerializer(many=True), 401: RESPONSE_401},
+    )
     def list(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
         """GET /reviews: reviews written by me or about me."""
         user: Any = request.user
@@ -275,6 +374,15 @@ class ReviewViewSet(DRFResponseMixin, ViewSet):
             paginator=CustomPageNumberPagination(),
         )
 
+    @extend_schema(
+        request=ReviewCreateSerializer,
+        responses={
+            201: ReviewListSerializer,
+            400: RESPONSE_400,
+            401: RESPONSE_401,
+            429: RESPONSE_429,
+        },
+    )
     @rate_limit(scope="user", limit=5, period="minute")
     @validate_serializer_data(serializer_class=ReviewCreateSerializer)
     def create(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
@@ -288,6 +396,15 @@ class ReviewViewSet(DRFResponseMixin, ViewSet):
             status_code=HTTP_201_CREATED,
         )
 
+    @extend_schema(
+        responses={
+            200: ReviewListSerializer,
+            400: RESPONSE_400,
+            401: RESPONSE_401,
+            403: RESPONSE_403,
+            404: RESPONSE_404,
+        },
+    )
     @find_queryset_object_by_query_pk(queryset=queryset, entity_name="Review")
     def retrieve(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
         """GET /reviews/<pk>: one review."""
@@ -298,6 +415,16 @@ class ReviewViewSet(DRFResponseMixin, ViewSet):
             serializer_class=ReviewListSerializer,
         )
 
+    @extend_schema(
+        request=ReviewUpdateSerializer,
+        responses={
+            200: ReviewListSerializer,
+            400: RESPONSE_400,
+            401: RESPONSE_401,
+            403: RESPONSE_403,
+            404: RESPONSE_404,
+        },
+    )
     @find_queryset_object_by_query_pk(queryset=queryset, entity_name="Review")
     @validate_serializer_data(serializer_class=ReviewUpdateSerializer)
     def update(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
@@ -313,6 +440,15 @@ class ReviewViewSet(DRFResponseMixin, ViewSet):
 
     partial_update = update
 
+    @extend_schema(
+        responses={
+            204: RESPONSE_204,
+            400: RESPONSE_400,
+            401: RESPONSE_401,
+            403: RESPONSE_403,
+            404: RESPONSE_404,
+        },
+    )
     @find_queryset_object_by_query_pk(queryset=queryset, entity_name="Review")
     def destroy(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
         """DELETE /reviews/<pk>: soft delete of a review."""
@@ -335,6 +471,10 @@ class SnapshotViewSet(DRFResponseMixin, ViewSet):
             return [IsAuthenticated(), IsContractParticipant()]
         return [IsAdminUser()]
 
+    @extend_schema(
+        parameters=[DELIVERABLE_PARAMETER, PAGE_PARAMETER],
+        responses={200: SnapshotSerializer(many=True), 401: RESPONSE_401},
+    )
     def list(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
         """GET /snapshots?deliverable=<id>: snapshots of my posts."""
         snapshots: QuerySet[DeliverableStatsSnapshot] = self.queryset.all()
@@ -353,6 +493,15 @@ class SnapshotViewSet(DRFResponseMixin, ViewSet):
             paginator=CustomPageNumberPagination(),
         )
 
+    @extend_schema(
+        request=SnapshotSerializer,
+        responses={
+            201: SnapshotSerializer,
+            400: RESPONSE_400,
+            401: RESPONSE_401,
+            403: RESPONSE_403,
+        },
+    )
     @validate_serializer_data(serializer_class=SnapshotSerializer)
     def create(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
         """POST /snapshots: only the admin (the nightly task creates them)."""
@@ -364,6 +513,15 @@ class SnapshotViewSet(DRFResponseMixin, ViewSet):
             status_code=HTTP_201_CREATED,
         )
 
+    @extend_schema(
+        responses={
+            200: SnapshotSerializer,
+            400: RESPONSE_400,
+            401: RESPONSE_401,
+            403: RESPONSE_403,
+            404: RESPONSE_404,
+        },
+    )
     @find_queryset_object_by_query_pk(queryset=queryset, entity_name="Snapshot")
     def retrieve(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
         """GET /snapshots/<pk>: one snapshot."""
@@ -374,6 +532,16 @@ class SnapshotViewSet(DRFResponseMixin, ViewSet):
             serializer_class=SnapshotSerializer,
         )
 
+    @extend_schema(
+        request=SnapshotSerializer,
+        responses={
+            200: SnapshotSerializer,
+            400: RESPONSE_400,
+            401: RESPONSE_401,
+            403: RESPONSE_403,
+            404: RESPONSE_404,
+        },
+    )
     @find_queryset_object_by_query_pk(queryset=queryset, entity_name="Snapshot")
     @validate_serializer_data(serializer_class=SnapshotSerializer)
     def update(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
@@ -388,6 +556,15 @@ class SnapshotViewSet(DRFResponseMixin, ViewSet):
 
     partial_update = update
 
+    @extend_schema(
+        responses={
+            204: RESPONSE_204,
+            400: RESPONSE_400,
+            401: RESPONSE_401,
+            403: RESPONSE_403,
+            404: RESPONSE_404,
+        },
+    )
     @find_queryset_object_by_query_pk(queryset=queryset, entity_name="Snapshot")
     def destroy(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
         """DELETE /snapshots/<pk>: only the admin, soft delete."""
@@ -402,6 +579,16 @@ class ContractAnalyticsViewSet(DRFResponseMixin, ViewSet):
     queryset = Contract.objects.alive()
     permission_classes = (IsAuthenticated, IsContractParticipant)
 
+    @extend_schema(
+        responses={
+            200: ContractAnalyticsSerializer,
+            400: RESPONSE_400,
+            401: RESPONSE_401,
+            403: RESPONSE_403,
+            404: RESPONSE_404,
+            429: RESPONSE_429,
+        },
+    )
     @rate_limit(scope="user", limit=30, period="minute")
     @find_queryset_object_by_query_pk(queryset=queryset, entity_name="Contract")
     def retrieve(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
@@ -421,6 +608,15 @@ class BloggerAnalyticsViewSet(DRFResponseMixin, ViewSet):
         role=UserRole.BLOGGER, deleted_at__isnull=True
     )
 
+    @extend_schema(
+        responses={
+            200: BloggerAnalyticsSerializer,
+            400: RESPONSE_400,
+            401: RESPONSE_401,
+            404: RESPONSE_404,
+            429: RESPONSE_429,
+        },
+    )
     @rate_limit(scope="user_or_ip", limit=30, period="minute")
     @find_queryset_object_by_query_pk(queryset=queryset, entity_name="Blogger")
     def retrieve(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
